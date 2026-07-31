@@ -19,30 +19,37 @@ export const useFirestore = () => {
     // Sync Instructors (Golf Instructors)
     const cQuery = query(collection(db, 'golf_lesson_instructors'));
     const unsubCounselors = onSnapshot(cQuery, async (snapshot) => {
-      if (snapshot.empty) {
-        // Seed instructors if empty
-        const promises = GOLF_INSTRUCTORS.map(c => 
-          setDoc(doc(db, 'golf_lesson_instructors', c.id), {
-            ...c,
-            password: '1234'
-          })
-        );
-        await Promise.all(promises);
-      } else {
-        const cList: CounselorUser[] = [];
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          let title = data.title;
-          if (title && (title.includes('KPGA') || title.includes('KLPGA'))) {
-            title = title.replace(/KLPGA/g, 'USTGF').replace(/KPGA/g, 'USTGF');
-            updateDoc(docSnap.ref, { title });
-            data.title = title;
-          }
-          cList.push({ id: docSnap.id, ...data } as CounselorUser);
-        });
-        const parkOnly = cList.filter(c => c.id === 'pro_park' || c.name.includes('박상수'));
-        setCounselors(parkOnly.length > 0 ? parkOnly : (GOLF_INSTRUCTORS as CounselorUser[]));
+      try {
+        if (snapshot.empty) {
+          // Seed instructors if empty
+          const promises = GOLF_INSTRUCTORS.map(c => 
+            setDoc(doc(db, 'golf_lesson_instructors', c.id), {
+              ...c,
+              password: '1234'
+            })
+          );
+          await Promise.all(promises);
+        } else {
+          const cList: CounselorUser[] = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            let title = data.title;
+            if (title && (title.includes('KPGA') || title.includes('KLPGA'))) {
+              title = title.replace(/KLPGA/g, 'USTGF').replace(/KPGA/g, 'USTGF');
+              updateDoc(docSnap.ref, { title });
+              data.title = title;
+            }
+            cList.push({ id: docSnap.id, ...data } as CounselorUser);
+          });
+          const parkOnly = cList.filter(c => c.id === 'pro_park' || c.name.includes('박상수'));
+          setCounselors(parkOnly.length > 0 ? parkOnly : (GOLF_INSTRUCTORS as CounselorUser[]));
+        }
+      } catch (e) {
+        console.error('Error handling instructor snapshot:', e);
       }
+    }, (err) => {
+      console.warn('Firestore instructor sync error, fallback to defaults:', err);
+      setCounselors(GOLF_INSTRUCTORS as CounselorUser[]);
     });
 
     // Sync Members
@@ -53,6 +60,8 @@ export const useFirestore = () => {
         mList.push({ id: doc.id, ...doc.data() } as Member);
       });
       setMembers(mList);
+    }, (err) => {
+      console.warn('Firestore members sync error:', err);
     });
 
     if (!user) {
@@ -70,6 +79,8 @@ export const useFirestore = () => {
         eventsList.push({ id: doc.id, ...doc.data() });
       });
       useScheduleStore.getState().setEvents(eventsList);
+    }, (err) => {
+      console.warn('Firestore events sync error:', err);
     });
 
     let q = query(collection(db, 'golf_lesson_bookings'));
@@ -80,6 +91,8 @@ export const useFirestore = () => {
         tickets.push({ id: doc.id, ...doc.data() } as LessonBooking);
       });
       setTickets(tickets);
+    }, (err) => {
+      console.warn('Firestore tickets sync error:', err);
     });
 
     return () => {

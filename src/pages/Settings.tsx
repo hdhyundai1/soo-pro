@@ -185,7 +185,7 @@ export const Settings = () => {
   const handleResetPassword = (id: string) => {
     triggerConfirm(
       '비밀번호 초기화',
-      '해당 통역위원의 비밀번호를 기본값(1234)으로 초기화하시겠습니까?',
+      '해당 강사/프로의 비밀번호를 초기화하시겠습니까?',
       async () => {
         await updateCounselorPassword(id, '1234');
         alert('초기화되었습니다.');
@@ -475,7 +475,7 @@ export const Settings = () => {
                       </>
                     ) : (
                       <>
-                        <button onClick={() => handleResetPassword(c.id)} title="비밀번호 초기화(1234)" className="p-1.5 text-yellow-400 hover:bg-yellow-400/10 rounded">
+                        <button onClick={() => handleResetPassword(c.id)} title="비밀번호 초기화" className="p-1.5 text-yellow-400 hover:bg-yellow-400/10 rounded">
                           <Key className="w-4 h-4" />
                         </button>
                         <button onClick={() => handleEdit(c)} title="수정" className="p-1.5 text-blue-400 hover:bg-blue-400/10 rounded">

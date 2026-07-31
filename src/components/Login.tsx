@@ -47,7 +47,7 @@ export const Login = () => {
       // Check default admin
       if (input === 'admin' || input === 'pro') {
         if (password !== 'admin' && password !== '1234') {
-          return alert('비밀번호가 틀렸습니다. (기본: 1234 또는 admin)');
+          return alert('비밀번호가 틀렸습니다.');
         }
         login({ uid: 'pro_park', name: '박상수 프로' }, role === 'admin' ? 'admin' : 'counselor');
         return;
@@ -59,7 +59,7 @@ export const Login = () => {
         // Fallback for default 박상수 프로 login
         if (input === 'pro_park' || input === 'park' || input.includes('박상수')) {
           if (password !== '1234') {
-            return alert('비밀번호가 틀렸습니다. (기본: 1234)');
+            return alert('비밀번호가 틀렸습니다.');
           }
           login({ uid: 'pro_park', name: '박상수 프로' }, role === 'admin' ? 'admin' : 'counselor');
           return;
@@ -192,7 +192,7 @@ export const Login = () => {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   className="w-full px-4 py-3 bg-apple-gray/50 border border-apple-border rounded-xl focus:ring-2 focus:ring-emerald-500/50 outline-none text-white transition-all"
-                  placeholder="비밀번호 입력 (기본: 1234)"
+                  placeholder="비밀번호 입력"
                 />
               </div>
 
