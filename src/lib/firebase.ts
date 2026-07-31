@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore } from 'firebase/firestore';
+import { initializeFirestore, getFirestore } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
 const firebaseConfig = {
@@ -14,9 +14,22 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = initializeFirestore(app, {
-  experimentalAutoDetectLongPolling: true,
-}, 'ai-studio-masterspecai-e22969bb-3c6a-42e5-a094-d4bb0566063a');
+
+let dbInstance: any;
+try {
+  dbInstance = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true,
+  }, 'ai-studio-masterspecai-e22969bb-3c6a-42e5-a094-d4bb0566063a');
+} catch (e) {
+  console.warn('Failed to initialize custom Firestore DB, trying default DB:', e);
+  try {
+    dbInstance = getFirestore(app);
+  } catch (err) {
+    console.error('Failed to initialize default Firestore DB:', err);
+  }
+}
+
+export const db = dbInstance;
 
 
 export let messaging: any = null;
