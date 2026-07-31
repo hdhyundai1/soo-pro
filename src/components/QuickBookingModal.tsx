@@ -166,21 +166,21 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fade-in">
       <div className="bg-apple-gray border border-white/10 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-gradient-to-r from-emerald-950/40 via-apple-gray to-apple-gray border-b border-white/10 flex items-center justify-between shrink-0">
+        <div className="px-5 py-3.5 bg-gradient-to-r from-emerald-950/80 via-gray-900 to-gray-900 border-b border-gray-600 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-              <Zap className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-400">
+              <Zap className="w-5 h-5 fill-emerald-400" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-1.5">
+              <h3 className="text-lg font-extrabold text-white flex items-center gap-1.5">
                 간편 레슨 예약
               </h3>
-              <p className="text-[11px] text-gray-400">별도 회원가입 절차 없이 스케줄을 바로 간편하게 예약합니다</p>
+              <p className="text-xs text-gray-200 font-medium">회원가입 없이 스케줄을 바로 예약합니다</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-white/10 rounded-xl text-gray-400 hover:text-white transition-colors"
+            className="p-1.5 hover:bg-white/10 rounded-xl text-gray-300 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -190,18 +190,18 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
         {successMsg ? (
           <div className="p-8 text-center space-y-3 my-auto">
             <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto animate-bounce" />
-            <p className="text-lg font-bold text-white">{successMsg}</p>
-            <p className="text-xs text-emerald-400 font-mono">스케줄 및 대시보드에 즉시 반영되었습니다.</p>
+            <p className="text-lg font-extrabold text-white">{successMsg}</p>
+            <p className="text-sm text-emerald-300 font-mono font-bold">스케줄 및 대시보드에 즉시 반영되었습니다.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm">
             {/* Quick Member Info Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-gray-300 flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-emerald-400" /> 예약자 성함 & 연락처
+                <label className="text-xs sm:text-sm font-extrabold text-gray-100 flex items-center gap-1">
+                  <User className="w-4 h-4 text-emerald-400" /> 예약자 성함 & 연락처
                 </label>
-                <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                <span className="text-xs text-emerald-300 font-extrabold bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-400">
                   ⚡ 회원가입 불필요
                 </span>
               </div>
@@ -213,21 +213,21 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     required
                     value={memberName}
                     onChange={e => setMemberName(e.target.value)}
-                    placeholder="예약자 성함 (예: 홍길동)"
-                    className="w-full px-3.5 py-2.5 bg-black/50 border border-white/10 rounded-xl text-white font-bold placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+                    placeholder="성함 (예: 홍길동)"
+                    className="w-full px-3.5 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-white font-extrabold text-sm placeholder-gray-400 focus:outline-none focus:border-emerald-400"
                   />
                   {/* Autocomplete dropdown if typing registered member */}
                   {memberSuggestions.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full mt-1 bg-black/90 border border-emerald-500/30 rounded-xl overflow-hidden z-20 shadow-xl divide-y divide-white/10">
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-gray-900 border border-emerald-400 rounded-xl overflow-hidden z-20 shadow-2xl divide-y divide-gray-700">
                       {memberSuggestions.map((m, idx) => (
                         <button
                           key={m.id ? `${m.id}_sug_${idx}` : `sug_${idx}`}
                           type="button"
                           onClick={() => selectExistingMember(m)}
-                          className="w-full text-left px-3 py-2 hover:bg-emerald-500/20 text-white flex items-center justify-between text-[11px]"
+                          className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-950/80 text-white flex items-center justify-between text-xs sm:text-sm"
                         >
-                          <span className="font-bold">{m.name}</span>
-                          <span className="text-gray-400 font-mono">{m.phone_number}</span>
+                          <span className="font-extrabold text-white">{m.name}</span>
+                          <span className="text-emerald-300 font-mono font-bold">{m.phone_number}</span>
                         </button>
                       ))}
                     </div>
@@ -240,7 +240,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
                     placeholder="연락처 (010-0000-0000)"
-                    className="w-full px-3.5 py-2.5 bg-black/50 border border-white/10 rounded-xl text-white font-mono placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-white font-mono font-bold text-sm placeholder-gray-400 focus:outline-none focus:border-emerald-400"
                   />
                 </div>
               </div>
@@ -248,13 +248,13 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
               {/* Registered Members Quick Chips */}
               {members.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-1 custom-scrollbar">
-                  <span className="text-[10px] text-gray-500 whitespace-nowrap">등록회원 퀵선택:</span>
+                  <span className="text-xs text-gray-300 font-extrabold whitespace-nowrap">등록회원 선택:</span>
                   {members.slice(0, 6).map((m, idx) => (
                     <button
                       key={m.id ? `${m.id}_quick_${idx}` : `quick_${idx}`}
                       type="button"
                       onClick={() => selectExistingMember(m)}
-                      className="px-2 py-0.5 bg-white/5 hover:bg-emerald-500/20 text-gray-300 hover:text-emerald-300 border border-white/10 rounded-lg text-[10px] whitespace-nowrap transition-colors"
+                      className="px-2.5 py-1 bg-gray-800 hover:bg-emerald-950 text-gray-100 hover:text-emerald-200 border border-gray-600 rounded-lg text-xs font-bold whitespace-nowrap transition-colors"
                     >
                       {m.name}
                     </button>
@@ -267,14 +267,14 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
             <div className={counselors.length > 1 ? "grid grid-cols-2 gap-2.5" : "block"}>
               {counselors.length > 1 && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-1">담당 레슨 프로</label>
+                  <label className="block text-xs sm:text-sm font-extrabold text-gray-100 mb-1">담당 레슨 프로</label>
                   <select
                     value={selectedCounselor}
                     onChange={e => setSelectedCounselor(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-black/50 border border-white/10 rounded-xl text-white font-bold focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-white font-bold text-xs sm:text-sm focus:outline-none focus:border-emerald-400"
                   >
                     {counselors.map(c => (
-                      <option key={c.id} value={c.id} className="bg-apple-dark">
+                      <option key={c.id} value={c.id} className="bg-gray-900">
                         {c.name.includes('프로') ? c.name : `${c.name} 프로`} ({c.title || '프로'})
                       </option>
                     ))}
@@ -283,14 +283,14 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1">레슨 과목</label>
+                <label className="block text-xs sm:text-sm font-extrabold text-gray-100 mb-1">레슨 과목</label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-black/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-white font-bold text-xs sm:text-sm focus:outline-none focus:border-emerald-400"
                 >
                   {LESSON_CATEGORIES.map(cat => (
-                    <option key={cat} value={cat} className="bg-apple-dark">{cat}</option>
+                    <option key={cat} value={cat} className="bg-gray-900">{cat}</option>
                   ))}
                 </select>
               </div>
@@ -298,8 +298,8 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
 
             {/* Date Quick Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-300 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-emerald-400" /> 레슨 예약 날짜 선택
+              <label className="text-xs sm:text-sm font-extrabold text-gray-100 flex items-center gap-1">
+                <Calendar className="w-4 h-4 text-emerald-400" /> 레슨 예약 날짜 선택
               </label>
 
               <div className="grid grid-cols-4 gap-1.5">
@@ -313,10 +313,10 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     type="button"
                     onClick={() => setSelectedDateStr(preset.dateStr)}
                     className={clsx(
-                      "py-2 rounded-xl text-[11px] font-bold border transition-all whitespace-nowrap",
+                      "py-2 rounded-xl text-xs font-extrabold border transition-all whitespace-nowrap",
                       selectedDateStr === preset.dateStr
                         ? "bg-emerald-500 text-black border-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
-                        : "bg-black/40 text-gray-300 border-white/10 hover:border-white/30"
+                        : "bg-gray-800 text-gray-200 border-gray-600 hover:border-white/30"
                     )}
                   >
                     {preset.label}
@@ -327,7 +327,7 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                   type="date"
                   value={selectedDateStr}
                   onChange={e => setSelectedDateStr(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-black/50 border border-white/10 rounded-xl text-white text-[11px] font-mono focus:outline-none focus:border-emerald-500 text-center"
+                  className="w-full px-2 py-1.5 bg-black/80 border border-gray-500 rounded-xl text-white text-xs font-mono font-bold focus:outline-none focus:border-emerald-400 text-center"
                 />
               </div>
             </div>
@@ -335,10 +335,10 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
             {/* Time Quick Selector */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-gray-300 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400" /> 예약 타임 선택 (30분 단위)
+                <label className="text-xs sm:text-sm font-extrabold text-gray-100 flex items-center gap-1">
+                  <Clock className="w-4 h-4 text-emerald-400" /> 예약 타임 선택 (30분 단위)
                 </label>
-                <span className="text-[11px] font-mono text-emerald-300 font-bold">
+                <span className="text-xs font-mono text-emerald-300 font-extrabold">
                   {selectedDateStr} {selectedTimeStr}
                 </span>
               </div>
@@ -351,10 +351,10 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
                     type="button"
                     onClick={() => setSelectedTimeStr(t)}
                     className={clsx(
-                      "py-1.5 rounded-lg text-xs font-mono font-bold transition-all border",
+                      "py-2 rounded-lg text-xs sm:text-sm font-mono font-extrabold transition-all border",
                       selectedTimeStr === t
-                        ? "bg-emerald-500 text-black border-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-                        : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10"
+                        ? "bg-emerald-500 text-black border-emerald-400 shadow-md"
+                        : "bg-gray-800 text-gray-200 border-gray-600 hover:bg-white/10"
                     )}
                   >
                     {t}
@@ -366,47 +366,47 @@ export const QuickBookingModal: React.FC<QuickBookingModalProps> = ({
               <select
                 value={selectedTimeStr}
                 onChange={e => setSelectedTimeStr(e.target.value)}
-                className="w-full px-3 py-2 bg-black/50 border border-white/10 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-emerald-300 font-mono font-extrabold text-sm focus:outline-none focus:border-emerald-400"
               >
                 {ALL_TIME_OPTIONS.map(t => (
-                  <option key={t} value={t} className="bg-apple-dark">{t}</option>
+                  <option key={t} value={t} className="bg-gray-900 text-white">{t}</option>
                 ))}
               </select>
             </div>
 
             {/* Conflict Alert Warning */}
             {hasConflict && (
-              <div className="p-2.5 bg-amber-500/20 border border-amber-500/30 rounded-xl flex items-center gap-2 text-amber-300 text-[11px]">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <div className="p-3 bg-amber-950 border border-amber-400 rounded-xl flex items-center gap-2 text-amber-200 text-xs font-extrabold">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300" />
                 <span>선택하신 시간({selectedTimeStr})에 이미 레슨 또는 휴무 일정이 있습니다.</span>
               </div>
             )}
 
             {/* Notes */}
             <div>
-              <label className="block text-xs font-bold text-gray-400 mb-1">골프 구력 / 요청 메모</label>
+              <label className="block text-xs sm:text-sm font-extrabold text-gray-200 mb-1">골프 구력 / 요청 메모</label>
               <input
                 type="text"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="예: 드라이버 비거리 원포인트 교정 요청"
-                className="w-full px-3 py-2 bg-black/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2.5 bg-black/80 border border-gray-500 rounded-xl text-white font-medium text-xs sm:text-sm focus:outline-none focus:border-emerald-400 placeholder:text-gray-400"
               />
             </div>
 
             {/* Submit buttons */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-700">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-gray-300 text-xs font-bold rounded-xl transition-colors"
+                className="px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs sm:text-sm font-extrabold rounded-xl transition-colors border border-gray-600"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold rounded-xl transition-all shadow-[0_0_15px_rgba(16,185,129,0.4)] flex items-center gap-1.5"
+                className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-black text-xs sm:text-sm font-extrabold rounded-xl transition-all shadow-[0_0_15px_rgba(16,185,129,0.4)] flex items-center gap-1.5"
               >
                 <Zap className="w-4 h-4 fill-black" />
                 {isSubmitting ? '예약 처리 중...' : '간편 레슨 예약 완료'}

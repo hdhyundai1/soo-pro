@@ -163,7 +163,7 @@ export const MobileBooking = () => {
 
     // Check pass remaining count safety limit
     if (remainingCount <= 0) {
-      alert(`⚠️ 사용 가능한 수강권 횟수가 없습니다!\n\n- 등록된 총 수강권: ${totalAllowedLessons}회\n- 완주 및 예약 진행 중: ${activeCount}회\n- 잔여 횟수: 0회\n\n수강권 재등록(연장) 하신 후 예약을 신청해 주세요.`);
+      alert(`⚠️ 사용 가능한 수강권 횟수가 없습니다!\n\n- 등록된 총 수강권: ${totalAllowedLessons}회\n- 완료한 레슨: ${completedCount}회\n- 잔여 횟수: 0회\n\n수강권 재등록(연장) 하신 후 예약을 신청해 주세요.`);
       return;
     }
 
@@ -292,12 +292,16 @@ export const MobileBooking = () => {
   }, [myTickets]);
 
   const completedCount = completedListAsc.length;
-  // 유효 예약 티켓 (대기, 확정, 완료)
-  const activeCount = myTickets.filter(t => t.status === '예약대기' || t.status === '예약확정' || t.status === '레슨완료').length;
-  const remainingCount = Math.max(0, totalAllowedLessons - activeCount);
+  // 예약 진행 중인 티켓 (예약대기, 예약확정)
+  const pendingOrConfirmedCount = myTickets.filter(t => t.status === '예약대기' || t.status === '예약확정').length;
+  // 완료 기준 실제 잔여 횟수 (총 수강권 - 완료 건수)
+  const remainingCount = Math.max(0, totalAllowedLessons - completedCount);
+  // 예약/대기건까지 차감했을 때 잔여 횟수
+  const remainingAfterPending = Math.max(0, totalAllowedLessons - completedCount - pendingOrConfirmedCount);
 
   // 차수 및 회차 계산 (10회 수강권 패키지 기준)
-  const currentPassIndex = Math.floor(completedCount / 10) + 1;
+  const totalPassesCount = Math.max(1, Math.ceil(totalAllowedLessons / 10));
+  const currentPassIndex = Math.min(totalPassesCount, Math.floor(completedCount / 10) + 1);
   const currentSessionInPass = completedCount === 0 ? 0 : ((completedCount - 1) % 10) + 1;
 
   // 개별 티켓 회차 정보 매핑 (예: "1차 수강권 1/10", "2차 수강권 1/10")
@@ -376,31 +380,37 @@ export const MobileBooking = () => {
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-white/5 p-2.5 rounded-2xl border border-white/5">
-                  <p className="text-[10px] text-gray-400">완료한 레슨</p>
-                  <p className="text-base font-extrabold text-blue-400 mt-0.5">{completedCount}회</p>
+                <div className="bg-black/60 p-2.5 rounded-2xl border border-gray-700">
+                  <p className="text-xs font-extrabold text-gray-300">완료한 레슨</p>
+                  <p className="text-lg font-extrabold text-sky-300 mt-0.5">{completedCount}회</p>
                 </div>
-                <div className="bg-white/5 p-2.5 rounded-2xl border border-white/5">
-                  <p className="text-[10px] text-gray-400">현재 수강권 회차</p>
-                  <p className="text-base font-extrabold text-emerald-400 mt-0.5">
-                    {currentSessionInPass}/10 <span className="text-[10px] font-normal text-emerald-300 font-sans">({currentPassIndex}차)</span>
+                <div className="bg-black/60 p-2.5 rounded-2xl border border-gray-700">
+                  <p className="text-xs font-extrabold text-gray-300">현재 수강권 회차</p>
+                  <p className="text-lg font-extrabold text-emerald-300 mt-0.5">
+                    {currentSessionInPass}/10 <span className="text-xs font-bold text-emerald-400 font-sans">({currentPassIndex}차/총{totalPassesCount}차)</span>
                   </p>
                 </div>
-                <div className="bg-white/5 p-2.5 rounded-2xl border border-white/5">
-                  <p className="text-[10px] text-gray-400">잔여 레슨</p>
-                  <p className={`text-base font-extrabold mt-0.5 ${remainingCount <= 2 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                <div className="bg-black/60 p-2.5 rounded-2xl border border-gray-700">
+                  <p className="text-xs font-extrabold text-gray-300">잔여 레슨</p>
+                  <p className={`text-lg font-extrabold mt-0.5 ${remainingCount <= 2 ? 'text-amber-300' : 'text-emerald-300'}`}>
                     {remainingCount}회
                   </p>
                 </div>
               </div>
 
-              {/* Progress Bar */}
-              <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-[10px] text-gray-400">
-                  <span>{currentPassIndex}차 수강권 진행률 ({currentSessionInPass}/10)</span>
-                  <span className="text-emerald-400 font-bold">{Math.round((currentSessionInPass / 10) * 100)}%</span>
+              {pendingOrConfirmedCount > 0 && (
+                <div className="text-[11px] text-gray-300 font-medium text-center bg-gray-900/80 py-1.5 px-3 rounded-xl border border-gray-700/60">
+                  ⚡ 현재 <span className="text-amber-300 font-extrabold">예약/대기 {pendingOrConfirmedCount}건</span> 반영 시 완료 후 <span className="text-emerald-300 font-extrabold">{remainingAfterPending}회</span> 남습니다.
                 </div>
-                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+              )}
+
+              {/* Progress Bar */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex justify-between text-xs font-extrabold text-gray-200">
+                  <span>{currentPassIndex}차 수강권 진행률 ({currentSessionInPass}/10)</span>
+                  <span className="text-emerald-300 font-bold">{Math.round((currentSessionInPass / 10) * 100)}%</span>
+                </div>
+                <div className="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden border border-gray-600">
                   <div 
                     className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, (currentSessionInPass / 10) * 100)}%` }}
@@ -409,8 +419,8 @@ export const MobileBooking = () => {
               </div>
 
               {remainingCount <= 0 && (
-                <div className="p-2.5 bg-red-500/20 border border-red-500/30 rounded-2xl text-[11px] text-red-300 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 bg-red-950 border border-red-500 rounded-2xl text-xs font-extrabold text-red-200 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-300 shrink-0" />
                   <span>잔여 수강권 횟수가 모두 소진되었습니다. 수강권을 연장 재등록해 주세요!</span>
                 </div>
               )}
@@ -418,12 +428,12 @@ export const MobileBooking = () => {
           )}
 
           {myTickets.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 bg-white/5 rounded-3xl border border-white/10 border-dashed">
-              <Calendar className="w-10 h-10 mx-auto text-gray-500 mb-3 opacity-50" />
-              <p className="text-xs font-medium">신청된 레슨 예약 내역이 없습니다.</p>
+            <div className="text-center py-16 text-gray-300 bg-gray-900/80 rounded-3xl border border-gray-700 border-dashed">
+              <Calendar className="w-12 h-12 mx-auto text-emerald-400 mb-3" />
+              <p className="text-sm font-bold text-white">신청된 레슨 예약 내역이 없습니다.</p>
               <button 
                 onClick={() => setActiveTab('book')}
-                className="mt-4 px-5 py-2.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold hover:bg-emerald-500/30 transition-all"
+                className="mt-4 px-6 py-3 bg-emerald-500 text-black border border-emerald-400 rounded-xl text-sm font-extrabold hover:bg-emerald-400 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]"
               >
                 신규 레슨 예약하기
               </button>
@@ -434,59 +444,65 @@ export const MobileBooking = () => {
               const passLabel = ticket.id ? ticketPassMap[ticket.id] : null;
 
               return (
-                <div key={ticket.id ? `${ticket.id}_${idx}` : `mticket_${idx}`} className="glass-panel p-4 md:p-5 rounded-3xl border border-white/10 relative overflow-hidden">
+                <div key={ticket.id ? `${ticket.id}_${idx}` : `mticket_${idx}`} className="glass-panel p-4 md:p-5 rounded-3xl border border-gray-600 bg-gray-900/90 relative overflow-hidden space-y-2">
                   <div className="flex justify-between items-start mb-2.5">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-white text-sm md:text-base">
+                        <h3 className="font-extrabold text-white text-base md:text-lg">
                           {ticket.category}
                         </h3>
                         {passLabel && (
-                          <span className="px-2 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-lg text-[10px] font-bold">
+                          <span className="px-2.5 py-0.5 bg-purple-950 text-purple-200 border border-purple-400 rounded-lg text-xs font-extrabold">
                             {passLabel}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-emerald-400 font-medium mt-0.5">담당 프로: {inst?.name ? (inst.name.includes('프로') ? inst.name : `${inst.name} 프로`) : '박상수 프로'}</p>
+                      <p className="text-xs text-emerald-300 font-extrabold mt-0.5">담당 프로: {inst?.name ? (inst.name.includes('프로') ? inst.name : `${inst.name} 프로`) : '박상수 프로'}</p>
                     </div>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                      ticket.status === '예약대기' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
-                      ticket.status === '예약확정' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-                      ticket.status === '레슨완료' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' :
-                      ticket.status === '노쇼' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' :
-                      'bg-red-500/20 text-red-300 border-red-500/30'
+                    <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${
+                      ticket.status === '예약대기' ? 'bg-amber-950 text-amber-200 border-amber-400' :
+                      ticket.status === '예약확정' ? 'bg-emerald-950 text-emerald-200 border-emerald-400' :
+                      ticket.status === '레슨완료' ? 'bg-sky-950 text-sky-200 border-sky-400' :
+                      ticket.status === '노쇼' ? 'bg-purple-950 text-purple-200 border-purple-400' :
+                      'bg-rose-950 text-rose-200 border-rose-400'
                     }`}>
                       {ticket.status}
                     </span>
                   </div>
 
-                  <div className="bg-black/30 rounded-2xl p-3 mb-3 border border-white/5 space-y-1.5 text-xs">
-                    <div className="flex justify-between text-gray-300">
-                      <span className="text-gray-500">예약 일시</span>
-                      <span className="font-bold text-emerald-300 font-mono">
+                  <div className="bg-black/80 rounded-2xl p-3.5 mb-3 border border-gray-700 space-y-2 text-xs sm:text-sm">
+                    <div className="flex justify-between items-center text-gray-200">
+                      <span className="text-gray-400 font-extrabold">예약 일시</span>
+                      <span className="font-extrabold text-emerald-300 font-mono text-sm sm:text-base">
                         {ticket.reservation_time ? safeFormat(ticket.reservation_time, 'yyyy년 MM월 dd일 (EEE) HH:mm') : '시간 미지정'}
                       </span>
                     </div>
-                    <div className="flex justify-between text-gray-300">
-                      <span className="text-gray-500">회원 정보</span>
-                      <span className="text-gray-200">{ticket.member_name} ({ticket.handicap || '타수 미기입'})</span>
+                    <div className="flex justify-between items-center text-gray-200">
+                      <span className="text-gray-400 font-extrabold">회원 정보</span>
+                      <span className="text-white font-bold">{ticket.member_name} ({ticket.handicap || '타수 미기입'})</span>
                     </div>
                     {ticket.summary && (
-                      <div className="pt-2 border-t border-white/5 text-gray-300">
-                        <span className="text-gray-500 block text-[10px] mb-0.5">고민거리 / 요청사항</span>
-                        <p className="bg-white/5 p-2 rounded-xl text-xs text-gray-200">{ticket.summary}</p>
+                      <div className="pt-2 border-t border-gray-700 text-gray-200">
+                        <span className="text-gray-300 block text-xs font-extrabold mb-1">고민거리 / 요청사항</span>
+                        <p className="bg-gray-800 p-2.5 rounded-xl text-xs sm:text-sm text-white font-medium">{ticket.summary}</p>
                       </div>
                     )}
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] text-gray-500 font-mono">ID: {ticket.id?.substring(0, 8)}</span>
-                    <button
-                      onClick={() => setDeletingTicketId(ticket.id!)}
-                      className="px-2.5 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-xl text-[11px] font-semibold transition-colors flex items-center gap-1"
-                    >
-                      <Trash2 className="w-3 h-3" /> 예약 취소
-                    </button>
+                    <span className="text-xs text-gray-400 font-mono font-bold">ID: {ticket.id?.substring(0, 8)}</span>
+                    {ticket.status === '레슨완료' ? (
+                      <span className="px-3 py-1.5 bg-gray-800/90 text-gray-400 border border-gray-700 rounded-xl text-xs font-bold flex items-center gap-1 cursor-not-allowed">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-sky-400" /> 레슨 완료 (취소 불가)
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setDeletingTicketId(ticket.id!)}
+                        className="px-3 py-1.5 bg-rose-950 text-rose-200 border border-rose-400 hover:bg-rose-900 rounded-xl text-xs font-extrabold transition-colors flex items-center gap-1 shadow"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> 예약 취소
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -514,6 +530,12 @@ export const MobileBooking = () => {
               <button 
                 onClick={async () => {
                   if (deletingTicketId) {
+                    const targetTicket = tickets.find(t => t.id === deletingTicketId);
+                    if (targetTicket?.status === '레슨완료') {
+                      alert('이미 레슨 완료 처리된 내역은 취소할 수 없습니다.');
+                      setDeletingTicketId(null);
+                      return;
+                    }
                     try {
                       await deleteTicket(deletingTicketId);
                       setToastMessage('예약이 취소되었습니다.');

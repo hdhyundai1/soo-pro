@@ -209,72 +209,72 @@ export const TicketDetailModal: React.FC<Props> = ({ ticket: initialTicket, onCl
         </div>
         
         <div className="p-6 pb-8 overflow-y-auto flex-1 custom-scrollbar space-y-6">
-          <div className="grid grid-cols-2 gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+          <div className="grid grid-cols-2 gap-4 bg-gray-900/90 p-4 rounded-2xl border border-gray-600">
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">회원 성함</p>
-              <p className="text-white font-bold text-base flex items-center gap-2">
-                <User className="w-4 h-4 text-emerald-400" /> {ticket.member_name}
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">회원 성함</p>
+              <p className="text-white font-extrabold text-lg flex items-center gap-2">
+                <User className="w-5 h-5 text-emerald-400" /> {ticket.member_name}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">연락처</p>
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">연락처</p>
               {ticket.phone_number ? (
-                <a href={`tel:${ticket.phone_number}`} className="text-emerald-400 hover:underline font-bold text-sm flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5" /> {ticket.phone_number}
+                <a href={`tel:${ticket.phone_number}`} className="text-emerald-300 hover:underline font-extrabold text-base flex items-center gap-1 font-mono">
+                  <Phone className="w-4 h-4 text-emerald-400" /> {ticket.phone_number}
                 </a>
               ) : (
-                <p className="text-gray-300 font-medium text-sm">-</p>
+                <p className="text-gray-300 font-bold text-base">-</p>
               )}
             </div>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">구력 및 평균 타수</p>
-              <p className="text-gray-200 font-medium text-sm">{ticket.handicap || '정보 없음'}</p>
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">구력 및 평균 타수</p>
+              <p className="text-white font-bold text-sm sm:text-base">{ticket.handicap || '정보 없음'}</p>
             </div>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">레슨 과목</p>
-              <p className="text-emerald-300 font-bold text-sm">{ticket.category}</p>
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">레슨 과목</p>
+              <p className="text-emerald-300 font-extrabold text-base">{ticket.category}</p>
             </div>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">현재 상태</p>
-              <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold border ${
-                ticket.status === '예약대기' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
-                ticket.status === '예약확정' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-                ticket.status === '레슨완료' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' :
-                ticket.status === '노쇼' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' :
-                'bg-red-500/20 text-red-300 border-red-500/30'
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">현재 상태</p>
+              <span className={`inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold border shadow-sm ${
+                ticket.status === '예약대기' ? 'bg-amber-950 text-amber-200 border-amber-400' :
+                ticket.status === '예약확정' ? 'bg-emerald-950 text-emerald-200 border-emerald-400' :
+                ticket.status === '레슨완료' ? 'bg-sky-950 text-sky-200 border-sky-400' :
+                ticket.status === '노쇼' ? 'bg-purple-950 text-purple-200 border-purple-400' :
+                'bg-rose-950 text-rose-200 border-rose-400'
               }`}>
                 {ticket.status}
               </span>
             </div>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">희망 일시</p>
-              <p className="text-gray-200 font-bold text-sm">
+              <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">희망 일시</p>
+              <p className="text-emerald-300 font-extrabold text-base font-mono">
                 {ticket.reservation_time ? safeFormat(ticket.reservation_time, 'yyyy-MM-dd HH:mm') : '미정'}
               </p>
             </div>
             {ticket.summary && (
-              <div className="col-span-2 pt-2 border-t border-white/5">
-                <p className="text-[11px] text-gray-400 font-semibold tracking-wider uppercase mb-1">회원 고민/요청사항</p>
-                <p className="p-3 bg-black/30 border border-white/5 rounded-xl text-xs text-gray-200 leading-relaxed">
+              <div className="col-span-2 pt-2 border-t border-gray-700">
+                <p className="text-xs text-gray-200 font-extrabold tracking-wider uppercase mb-1">회원 고민/요청사항</p>
+                <p className="p-3.5 bg-black/80 border border-gray-600 rounded-xl text-sm font-medium text-white leading-relaxed">
                   {ticket.summary}
                 </p>
               </div>
             )}
           </div>
 
-          <div className="border-t border-white/10 pt-4 space-y-4">
-            <h3 className="text-sm font-bold text-white tracking-wide flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-emerald-400" /> 강사 확정 및 레슨 시간 조정
+          <div className="border-t border-gray-700 pt-4 space-y-4">
+            <h3 className="text-base font-extrabold text-white tracking-wide flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-emerald-400" /> 강사 확정 및 레슨 시간 조정
             </h3>
             
             <div className={(instructors.length > 1 ? instructors : GOLF_INSTRUCTORS).length > 1 ? "grid grid-cols-1 md:grid-cols-2 gap-3" : "grid grid-cols-1 md:grid-cols-3 gap-3"}>
               {(instructors.length > 1 ? instructors : GOLF_INSTRUCTORS).length > 1 && (
                 <div>
-                  <label className="block text-xs font-semibold text-gray-400 mb-1">담당 강사/프로 지정</label>
+                  <label className="block text-xs font-extrabold text-gray-200 mb-1">담당 강사/프로 지정</label>
                   <select 
                     value={selectedInstructor}
                     onChange={(e) => setSelectedInstructor(e.target.value)}
-                    className="w-full bg-apple-dark border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-black/80 border border-gray-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400"
                   >
                     {(instructors.length > 0 ? instructors : GOLF_INSTRUCTORS).map(i => (
                       <option key={i.id} value={i.id}>
@@ -286,23 +286,23 @@ export const TicketDetailModal: React.FC<Props> = ({ ticket: initialTicket, onCl
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-gray-400 mb-1">확정 레슨 날짜</label>
+                <label className="block text-xs font-extrabold text-gray-200 mb-1">확정 레슨 날짜</label>
                 <input 
                   type="date" 
                   value={lessonDate}
                   onChange={(e) => setLessonDate(e.target.value)}
-                  className="w-full bg-apple-dark border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  className="w-full bg-black/80 border border-gray-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400 cursor-pointer"
                 />
               </div>
 
               <div className="col-span-1 md:col-span-2">
-                <label className="block text-xs font-semibold text-gray-400 mb-1 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400" /> 30분 레슨 시간 선택 (단일 지정)
+                <label className="block text-xs font-extrabold text-gray-200 mb-1 flex items-center gap-1">
+                  <Clock className="w-4 h-4 text-emerald-400" /> 30분 레슨 시간 선택 (단일 지정)
                 </label>
                 <select 
                   value={currentSlotString}
                   onChange={(e) => handleSlotSelect(e.target.value)}
-                  className="w-full bg-apple-dark border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-emerald-500 font-bold"
+                  className="w-full bg-black/80 border border-gray-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-emerald-300 focus:outline-none focus:border-emerald-400 font-extrabold"
                 >
                   <option value="">레슨 타임 선택 (30분 단위)</option>
                   {TIME_SLOTS_30MIN.map(slot => (
@@ -318,38 +318,38 @@ export const TicketDetailModal: React.FC<Props> = ({ ticket: initialTicket, onCl
             {ticket.status === '예약대기' && (
               <button 
                 onClick={handleConfirmReservation}
-                className="w-full py-3 bg-emerald-500 text-black font-bold text-xs md:text-sm rounded-xl hover:bg-emerald-400 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                className="w-full py-3.5 bg-emerald-500 text-black font-extrabold text-sm md:text-base rounded-xl hover:bg-emerald-400 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]"
               >
                 레슨 예약 확정 승인하기
               </button>
             )}
           </div>
 
-          <div className="border-t border-white/10 pt-4 space-y-3">
-            <h3 className="text-sm font-bold text-white tracking-wide flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-emerald-400" /> 프로 코칭 메모 & 피드백
+          <div className="border-t border-gray-700 pt-4 space-y-3">
+            <h3 className="text-base font-extrabold text-white tracking-wide flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-emerald-400" /> 프로 코칭 메모 & 피드백
             </h3>
             
             <textarea 
               rows={4}
               value={coachingNotes}
               onChange={(e) => setCoachingNotes(e.target.value)}
-              className="w-full bg-apple-dark border border-white/10 rounded-2xl p-4 text-xs md:text-sm text-gray-200 focus:outline-none focus:border-emerald-500 resize-none placeholder:text-gray-600"
+              className="w-full bg-black/80 border border-gray-500 rounded-2xl p-4 text-sm font-medium text-white focus:outline-none focus:border-emerald-400 resize-none placeholder:text-gray-400"
               placeholder="회원 교정 포인트, 훈련 과제, 다음 레슨 안내 등을 작성하세요."
             />
 
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2.5 pt-2">
               {ticket.status !== '노쇼' && ticket.status !== '레슨완료' && (
                 <button
                   onClick={() => setShowNoShowConfirm(true)}
-                  className="px-4 py-2.5 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-bold text-xs md:text-sm rounded-xl transition-all flex items-center gap-1.5"
+                  className="px-4 py-3 bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-400 font-extrabold text-xs md:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow"
                 >
-                  <AlertTriangle className="w-4 h-4 text-purple-400" /> 노쇼 처리
+                  <AlertTriangle className="w-4 h-4 text-purple-300" /> 노쇼 처리
                 </button>
               )}
               <button 
                 onClick={handleComplete}
-                className="px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs md:text-sm rounded-xl transition-all flex items-center gap-1.5"
+                className="px-5 py-3 bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs md:text-sm rounded-xl transition-all flex items-center gap-1.5 shadow"
               >
                 <Check className="w-4 h-4" /> 레슨 완료 처리 및 코칭 저장
               </button>

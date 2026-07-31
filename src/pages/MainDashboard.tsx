@@ -33,7 +33,7 @@ export const MainDashboard = () => {
     : allTickets;
 
   // Filter States
-  const [statusFilter, setStatusFilter] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('예약대기');
   const [dateFilter, setDateFilter] = useState<'day' | 'week' | 'month' | ''>('day');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
@@ -244,50 +244,47 @@ export const MainDashboard = () => {
   };
 
   return (
-    <div className="flex flex-col h-full space-y-4 animate-fade-in">
+    <div className="flex flex-col h-full space-y-3 sm:space-y-4 animate-fade-in">
       {/* Top Header & Date Filter */}
-      <div 
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        style={{ height: '87.125px', marginBottom: '5px', marginTop: '-5px' }}
-      >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">실시간 레슨 예약 현황</h1>
-            <p className="text-xs text-gray-400 mt-0.5">회원의 예약을 승인/확정하고 스케줄을 관리합니다</p>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">실시간 레슨 예약 현황</h1>
+            <p className="text-xs sm:text-sm font-medium text-gray-300 mt-0.5">회원의 예약을 승인/확정하고 스케줄을 관리합니다</p>
           </div>
 
           <button
             onClick={() => setIsQuickBookingOpen(true)}
-            className="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] shrink-0"
+            className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold rounded-xl text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] shrink-0"
           >
             <Zap className="w-4 h-4 fill-black" />
             <span>간편 레슨 예약</span>
           </button>
         </div>
 
-        {/* Date Filter Buttons (Placed above KPI cards as requested) */}
-        <div className="flex bg-black/40 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
+        {/* Date Filter Buttons */}
+        <div className="flex bg-black/60 p-1 rounded-xl border border-white/20 w-full sm:w-auto gap-1">
           <button
             onClick={() => setDateFilter('')}
-            className={clsx("flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-center", !dateFilter ? "bg-emerald-500 text-black font-bold" : "text-gray-400 hover:text-white")}
+            className={clsx("flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap text-center", !dateFilter ? "bg-emerald-500 text-black shadow-md" : "text-gray-200 hover:bg-white/10 hover:text-white")}
           >
             전체 기간
           </button>
           <button
             onClick={() => setDateFilter('day')}
-            className={clsx("flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-center", dateFilter === 'day' ? "bg-emerald-500 text-black font-bold" : "text-gray-400 hover:text-white")}
+            className={clsx("flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap text-center", dateFilter === 'day' ? "bg-emerald-500 text-black shadow-md" : "text-gray-200 hover:bg-white/10 hover:text-white")}
           >
             오늘
           </button>
           <button
             onClick={() => setDateFilter('week')}
-            className={clsx("flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-center", dateFilter === 'week' ? "bg-emerald-500 text-black font-bold" : "text-gray-400 hover:text-white")}
+            className={clsx("flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap text-center", dateFilter === 'week' ? "bg-emerald-500 text-black shadow-md" : "text-gray-200 hover:bg-white/10 hover:text-white")}
           >
             이번주
           </button>
           <button
             onClick={() => setDateFilter('month')}
-            className={clsx("flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-center", dateFilter === 'month' ? "bg-emerald-500 text-black font-bold" : "text-gray-400 hover:text-white")}
+            className={clsx("flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap text-center", dateFilter === 'month' ? "bg-emerald-500 text-black shadow-md" : "text-gray-200 hover:bg-white/10 hover:text-white")}
           >
             이번달
           </button>
@@ -299,104 +296,104 @@ export const MainDashboard = () => {
         <button
           onClick={() => setStatusFilter('')}
           className={clsx(
-            "p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all relative overflow-hidden",
+            "p-2.5 sm:p-4 rounded-2xl border text-left transition-all relative overflow-hidden",
             statusFilter === '' 
-              ? "bg-emerald-500/10 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.15)]" 
-              : "bg-apple-gray/50 border-apple-border hover:bg-white/5"
+              ? "bg-emerald-500/20 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)]" 
+              : "bg-gray-900/80 border-gray-600 hover:bg-white/10"
           )}
         >
-          <p className="text-[10px] sm:text-xs text-gray-400 font-bold truncate">전체 예약</p>
-          <p className="text-base sm:text-2xl font-bold text-white mt-0.5 sm:mt-1">{dateFilteredTickets.length}<span className="text-[10px] sm:text-xs text-gray-500 ml-0.5 font-normal">건</span></p>
+          <p className="text-xs sm:text-sm text-gray-200 font-extrabold truncate">전체 예약</p>
+          <p className="text-lg sm:text-3xl font-black text-white mt-0.5 sm:mt-1">{dateFilteredTickets.length}<span className="text-xs sm:text-sm text-gray-300 ml-0.5 font-bold">건</span></p>
         </button>
 
         <button
           onClick={() => setStatusFilter(statusFilter === '예약대기' ? '' : '예약대기')}
           className={clsx(
-            "p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all relative overflow-hidden",
+            "p-2.5 sm:p-4 rounded-2xl border text-left transition-all relative overflow-hidden",
             statusFilter === '예약대기' 
-              ? "bg-amber-500/20 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.2)]" 
-              : "bg-amber-950/20 border-amber-500/30 hover:bg-amber-500/10"
+              ? "bg-amber-950/90 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]" 
+              : "bg-amber-950/40 border-amber-500/40 hover:bg-amber-500/20"
           )}
         >
           <div className="flex justify-between items-center">
-            <p className="text-[10px] sm:text-xs text-amber-400 font-bold truncate">접수 대기</p>
-            <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 hidden sm:block" />
+            <p className="text-xs sm:text-sm text-amber-300 font-extrabold truncate">접수 대기</p>
+            <Clock className="w-4 h-4 text-amber-300 hidden sm:block" />
           </div>
-          <p className="text-base sm:text-2xl font-bold text-amber-300 mt-0.5 sm:mt-1">{pendingAssign}<span className="text-[10px] sm:text-xs text-amber-500/70 ml-0.5 font-normal">건</span></p>
+          <p className="text-lg sm:text-3xl font-black text-amber-200 mt-0.5 sm:mt-1">{pendingAssign}<span className="text-xs sm:text-sm text-amber-300 ml-0.5 font-bold">건</span></p>
         </button>
 
         <button
           onClick={() => setStatusFilter(statusFilter === '예약확정' ? '' : '예약확정')}
           className={clsx(
-            "p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all relative overflow-hidden",
+            "p-2.5 sm:p-4 rounded-2xl border text-left transition-all relative overflow-hidden",
             statusFilter === '예약확정' 
-              ? "bg-emerald-500/20 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
-              : "bg-emerald-950/20 border-emerald-500/30 hover:bg-emerald-500/10"
+              ? "bg-emerald-950/90 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)]" 
+              : "bg-emerald-950/40 border-emerald-500/40 hover:bg-emerald-500/20"
           )}
         >
           <div className="flex justify-between items-center">
-            <p className="text-[10px] sm:text-xs text-emerald-400 font-bold truncate">접수 확정</p>
-            <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-400 hidden sm:block" />
+            <p className="text-xs sm:text-sm text-emerald-300 font-extrabold truncate">접수 확정</p>
+            <CheckCircle className="w-4 h-4 text-emerald-300 hidden sm:block" />
           </div>
-          <p className="text-base sm:text-2xl font-bold text-emerald-300 mt-0.5 sm:mt-1">{inProgress}<span className="text-[10px] sm:text-xs text-emerald-500/70 ml-0.5 font-normal">건</span></p>
+          <p className="text-lg sm:text-3xl font-black text-emerald-200 mt-0.5 sm:mt-1">{inProgress}<span className="text-xs sm:text-sm text-emerald-300 ml-0.5 font-bold">건</span></p>
         </button>
 
         <button
           onClick={() => setStatusFilter(statusFilter === '레슨완료' ? '' : '레슨완료')}
           className={clsx(
-            "p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all relative overflow-hidden",
+            "p-2.5 sm:p-4 rounded-2xl border text-left transition-all relative overflow-hidden",
             statusFilter === '레슨완료' 
-              ? "bg-blue-500/20 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.2)]" 
-              : "bg-blue-950/20 border-blue-500/30 hover:bg-blue-500/10"
+              ? "bg-sky-950/90 border-sky-400 shadow-[0_0_15px_rgba(59,130,246,0.25)]" 
+              : "bg-sky-950/40 border-sky-500/40 hover:bg-sky-500/20"
           )}
         >
           <div className="flex justify-between items-center">
-            <p className="text-[10px] sm:text-xs text-blue-400 font-bold truncate">레슨 완료</p>
-            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-400 hidden sm:block" />
+            <p className="text-xs sm:text-sm text-sky-300 font-extrabold truncate">레슨 완료</p>
+            <Calendar className="w-4 h-4 text-sky-300 hidden sm:block" />
           </div>
-          <p className="text-base sm:text-2xl font-bold text-blue-300 mt-0.5 sm:mt-1">{completed}<span className="text-[10px] sm:text-xs text-blue-500/70 ml-0.5 font-normal">건</span></p>
+          <p className="text-lg sm:text-3xl font-black text-sky-200 mt-0.5 sm:mt-1">{completed}<span className="text-xs sm:text-sm text-sky-300 ml-0.5 font-bold">건</span></p>
         </button>
       </div>
 
       {/* Control Toolbar */}
-      <div className="glass-panel p-3 rounded-2xl border border-white/25 flex flex-col sm:flex-row gap-2.5 items-center justify-between">
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+      <div className="glass-panel p-3 rounded-2xl border border-white/20 flex flex-col sm:flex-row gap-2.5 items-center justify-between bg-gray-900/60">
+        <div className="relative w-full sm:w-80">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="회원 이름 / 연락처 검색..."
-            className="w-full pl-9 pr-3 py-1.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+            className="w-full pl-10 pr-4 py-2 bg-black/80 border border-gray-500 rounded-xl text-sm font-bold text-white placeholder-gray-300 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition-all"
           />
         </div>
 
         {/* Bulk Action Controls */}
         {selectedTickets.size > 0 && (
-          <div className="flex items-center gap-1.5 bg-emerald-950/50 px-3 py-1.5 rounded-xl border border-emerald-500/40 animate-fade-in w-full sm:w-auto justify-between sm:justify-start">
-            <span className="text-xs text-emerald-300 font-bold">{selectedTickets.size}개 선택</span>
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2 bg-emerald-950/80 px-3.5 py-2 rounded-xl border border-emerald-400 shadow-md w-full sm:w-auto justify-between sm:justify-start">
+            <span className="text-xs sm:text-sm text-emerald-200 font-extrabold">{selectedTickets.size}개 선택됨</span>
+            <div className="flex items-center gap-1.5">
               <button
                 onClick={() => handleBulkStatusChange('예약확정')}
-                className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold rounded-lg transition-colors"
+                className="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold rounded-lg transition-colors shadow"
               >
                 확정
               </button>
               <button
                 onClick={() => handleBulkStatusChange('레슨완료')}
-                className="px-2.5 py-1 bg-blue-500 hover:bg-blue-400 text-white text-[11px] font-bold rounded-lg transition-colors"
+                className="px-3 py-1 bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold rounded-lg transition-colors shadow"
               >
                 완료
               </button>
               <button
                 onClick={() => handleBulkStatusChange('노쇼')}
-                className="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold rounded-lg transition-colors"
+                className="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold rounded-lg transition-colors shadow"
               >
                 노쇼
               </button>
               <button
                 onClick={handleBulkDelete}
-                className="px-2.5 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-[11px] font-bold rounded-lg transition-colors"
+                className="px-3 py-1 bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/50 text-xs font-extrabold rounded-lg transition-colors"
               >
                 삭제
               </button>
@@ -405,34 +402,165 @@ export const MainDashboard = () => {
         )}
       </div>
 
-      {/* Main Table Area - Optimized for Mobile */}
-      <div className="glass-panel rounded-2xl border border-white/25 overflow-hidden flex-1 flex flex-col">
-        <div className="overflow-x-auto custom-scrollbar flex-1">
-          <table className="w-full text-left border-collapse min-w-[340px]">
+      {/* Main List Box Area - Stretches to fill smartphone screen height */}
+      <div className="glass-panel rounded-2xl border border-white/20 overflow-hidden flex-1 flex flex-col min-h-[350px] bg-gray-900/40">
+        
+        {/* MOBILE VIEW: High-Contrast Card List (Optimized for Smartphones) */}
+        <div className="block md:hidden flex-1 overflow-y-auto custom-scrollbar p-3 space-y-3">
+          {paginatedTickets.length === 0 ? (
+            <div className="p-8 text-center text-gray-300 font-bold text-sm bg-black/30 rounded-2xl border border-white/10">
+              조회된 레슨 예약 내역이 없습니다.
+            </div>
+          ) : (
+            paginatedTickets.map((ticket, idx) => {
+              const isSelected = selectedTickets.has(ticket.id!);
+              return (
+                <div 
+                  key={ticket.id ? `mob_t_${ticket.id}_${idx}` : `mob_t_${idx}`}
+                  className={clsx(
+                    "p-2.5 rounded-xl border space-y-1.5 transition-all shadow",
+                    isSelected ? "bg-emerald-950/80 border-emerald-400" : "bg-gray-800/90 border-gray-600/70"
+                  )}
+                >
+                  {/* Line 1: Checkbox + Member Name + Phone + Status Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectTicket(ticket.id!)}
+                        className="w-4 h-4 rounded border-gray-500 bg-gray-700 text-emerald-500 focus:ring-emerald-400 cursor-pointer shrink-0"
+                      />
+                      <span className="text-sm font-extrabold text-white truncate">{ticket.member_name}</span>
+                      {ticket.phone_number && (
+                        <span className="text-xs font-mono text-gray-300 truncate font-semibold">
+                          {ticket.phone_number}
+                        </span>
+                      )}
+                    </div>
+                    <span className={clsx("px-2 py-0.5 rounded-full text-[11px] font-extrabold border shrink-0 whitespace-nowrap", {
+                      'bg-amber-950 text-amber-200 border-amber-400': ticket.status === '예약대기',
+                      'bg-emerald-950 text-emerald-200 border-emerald-400': ticket.status === '예약확정',
+                      'bg-sky-950 text-sky-200 border-sky-400': ticket.status === '레슨완료',
+                      'bg-purple-950 text-purple-200 border-purple-400': ticket.status === '노쇼',
+                      'bg-rose-950 text-rose-200 border-rose-400': ticket.status === '예약취소'
+                    })}>
+                      {ticket.status === '예약대기' ? '접수대기' : ticket.status === '예약확정' ? '접수확정' : ticket.status}
+                    </span>
+                  </div>
+
+                  {/* Line 2: Reservation Time + Action Buttons */}
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-gray-700/60">
+                    <div className="flex items-center gap-1 text-emerald-300 font-mono font-bold text-xs shrink-0">
+                      <Clock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{ticket.reservation_time ? safeFormat(ticket.reservation_time, 'yyyy.MM.dd(EEE) HH:mm') : '일시 미지정'}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => setModalTicket(ticket)}
+                        className="px-2 py-0.5 bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold rounded-md transition-all flex items-center gap-1"
+                        title="상세 메모 및 시간조정"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        <span>상세메모</span>
+                      </button>
+
+                      {ticket.status !== '레슨완료' && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setConfirmModal({
+                              isOpen: true,
+                              title: '노쇼 처리 확인',
+                              description: `'${ticket.member_name}' 회원의 예약을 '노쇼' 상태로 변경하시겠습니까?`,
+                              confirmText: '노쇼 처리',
+                              confirmColor: 'purple',
+                              onConfirm: async () => {
+                                if (!ticket.id) return;
+                                try {
+                                  useTicketStore.getState().updateTicketStatus(ticket.id, '노쇼');
+                                  await updateTicketStatus(ticket.id, '노쇼');
+                                } catch (err) {
+                                  console.error(err);
+                                  alert('노쇼 처리 중 오류가 발생했습니다.');
+                                }
+                              }
+                            });
+                          }}
+                          className={clsx(
+                            "px-2 py-0.5 rounded-md transition-all font-bold text-[11px] border flex items-center gap-0.5 shrink-0",
+                            ticket.status === '노쇼' ? "bg-purple-950/60 border-purple-400 text-purple-300" : "bg-purple-950 border-purple-400 text-purple-200 hover:bg-purple-900"
+                          )}
+                          title="노쇼 처리"
+                        >
+                          <AlertTriangle className="w-3 h-3" />
+                          <span>노쇼</span>
+                        </button>
+                      )}
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmModal({
+                            isOpen: true,
+                            title: '예약 삭제 확인',
+                            description: `'${ticket.member_name}' 회원의 예약을 정말로 삭제하시겠습니까? (삭제 후 복구 불가능)`,
+                            confirmText: '삭제하기',
+                            confirmColor: 'red',
+                            onConfirm: async () => {
+                              if (!ticket.id) return;
+                              try {
+                                useTicketStore.getState().removeTicket(ticket.id);
+                                await deleteTicket(ticket.id);
+                                try { await removeEventFromDB(ticket.id); } catch (e) {}
+                              } catch (err) {
+                                console.error(err);
+                                alert('삭제 처리 중 오류가 발생했습니다.');
+                              }
+                            }
+                          });
+                        }}
+                        className="p-1 bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/40 rounded-md transition-colors shrink-0"
+                        title="삭제"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* DESKTOP VIEW: High-Contrast Table */}
+        <div className="hidden md:block overflow-x-auto custom-scrollbar flex-1">
+          <table className="w-full text-left border-collapse min-w-[500px]">
             <thead>
-              <tr className="bg-white/10 border-b border-white/20 text-[9px] sm:text-[10px] font-bold text-gray-300 uppercase tracking-wider whitespace-nowrap">
-                <th className="py-2 px-1 sm:px-2 w-8 text-center">
+              <tr className="bg-gray-800/90 border-b border-gray-600 text-xs font-extrabold text-gray-200 uppercase tracking-wider whitespace-nowrap">
+                <th className="py-3 px-3 w-10 text-center">
                   <input
                     type="checkbox"
                     checked={paginatedTickets.length > 0 && selectedTickets.size === paginatedTickets.length}
                     onChange={toggleSelectAll}
-                    className="rounded border-gray-600 bg-gray-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer align-middle scale-90"
+                    className="w-4 h-4 rounded border-gray-500 bg-gray-700 text-emerald-500 focus:ring-emerald-400 cursor-pointer align-middle"
                   />
                 </th>
-                <th className="p-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('member_name')}>
+                <th className="p-3 text-center cursor-pointer hover:text-white" onClick={() => handleSort('member_name')}>
                   회원정보 {getSortIcon('member_name')}
                 </th>
-                <th className="p-2 text-center cursor-pointer hover:text-white" onClick={() => handleSort('reservation_time')}>
+                <th className="p-3 text-center cursor-pointer hover:text-white" onClick={() => handleSort('reservation_time')}>
                   예약일시 {getSortIcon('reservation_time')}
                 </th>
-                <th className="p-2 text-center">상태</th>
-                <th className="p-2 text-center">관리</th>
+                <th className="p-3 text-center">상태</th>
+                <th className="p-3 text-center">관리</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 text-xs">
+            <tbody className="divide-y divide-gray-700/60 text-sm">
               {paginatedTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-500">
+                  <td colSpan={5} className="p-10 text-center text-gray-300 font-bold text-sm">
                     조회된 레슨 예약 내역이 없습니다.
                   </td>
                 </tr>
@@ -443,42 +571,42 @@ export const MainDashboard = () => {
                   return (
                     <tr 
                       key={ticket.id ? `${ticket.id}_${idx}` : `ticket_${idx}`} 
-                      className={clsx("hover:bg-white/5 transition-colors", isSelected && "bg-emerald-500/10")}
+                      className={clsx("hover:bg-white/10 transition-colors", isSelected && "bg-emerald-950/60")}
                     >
-                      <td className="py-2 pl-3.5 pr-1.5 sm:pl-4 sm:pr-2 text-center">
+                      <td className="py-3 px-3 text-center">
                         <input
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectTicket(ticket.id!)}
-                          className="rounded border-gray-600 bg-gray-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer align-middle"
+                          className="w-4 h-4 rounded border-gray-500 bg-gray-700 text-emerald-500 focus:ring-emerald-400 cursor-pointer align-middle"
                         />
                       </td>
-                      <td className="p-1.5 sm:p-2.5 font-bold text-white text-center">
-                        <div className="text-xs sm:text-sm font-bold text-white truncate max-w-[100px] sm:max-w-none text-center">{ticket.member_name}</div>
-                        <div className="text-[10px] text-gray-400 font-mono font-normal text-center">{ticket.phone_number}</div>
+                      <td className="p-3 font-bold text-white text-center">
+                        <div className="text-base font-extrabold text-white text-center">{ticket.member_name}</div>
+                        <div className="text-xs text-gray-200 font-mono font-bold text-center mt-0.5">{ticket.phone_number}</div>
                       </td>
-                      <td className="p-1.5 sm:p-2.5 text-center font-mono text-gray-300 text-[11px] sm:text-xs">
-                        {ticket.reservation_time ? safeFormat(ticket.reservation_time, 'MM.dd HH:mm') : '미지정'}
+                      <td className="p-3 text-center font-mono text-emerald-300 font-extrabold text-sm">
+                        {ticket.reservation_time ? safeFormat(ticket.reservation_time, 'MM.dd(EEE) HH:mm') : '미지정'}
                       </td>
-                      <td className="p-1.5 sm:p-2.5 text-center">
-                        <span className={clsx("px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border inline-block whitespace-nowrap", {
-                          'bg-amber-500/20 text-amber-300 border-amber-500/30': ticket.status === '예약대기',
-                          'bg-emerald-500/20 text-emerald-300 border-emerald-500/30': ticket.status === '예약확정',
-                          'bg-blue-500/20 text-blue-300 border-blue-500/30': ticket.status === '레슨완료',
-                          'bg-purple-500/20 text-purple-300 border-purple-500/30': ticket.status === '노쇼',
-                          'bg-red-500/20 text-red-300 border-red-500/30': ticket.status === '예약취소'
+                      <td className="p-3 text-center">
+                        <span className={clsx("px-3 py-1 rounded-full text-xs font-extrabold border inline-block whitespace-nowrap shadow-sm", {
+                          'bg-amber-950 text-amber-200 border-amber-400': ticket.status === '예약대기',
+                          'bg-emerald-950 text-emerald-200 border-emerald-400': ticket.status === '예약확정',
+                          'bg-sky-950 text-sky-200 border-sky-400': ticket.status === '레슨완료',
+                          'bg-purple-950 text-purple-200 border-purple-400': ticket.status === '노쇼',
+                          'bg-rose-950 text-rose-200 border-rose-400': ticket.status === '예약취소'
                         })}>
                           {ticket.status === '예약대기' ? '접수대기' : ticket.status === '예약확정' ? '접수확정' : ticket.status}
                         </span>
                       </td>
-                      <td className="p-1.5 sm:p-2.5 text-center">
-                        <div className="flex items-center justify-center gap-1">
+                      <td className="p-3 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
                           <button
                             onClick={() => setModalTicket(ticket)}
-                            className="p-1 hover:bg-white/10 rounded-lg text-gray-300 hover:text-white transition-colors"
+                            className="p-1.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors border border-gray-500/40"
                             title="상세 메모 및 시간조정"
                           >
-                            <Edit2 className="w-3.5 h-3.5" />
+                            <Edit2 className="w-4 h-4" />
                           </button>
                           {ticket.status !== '레슨완료' && (
                             <button
@@ -503,12 +631,12 @@ export const MainDashboard = () => {
                                 });
                               }}
                               className={clsx(
-                                "p-1 rounded-lg transition-colors",
-                                ticket.status === '노쇼' ? "bg-purple-500/30 text-purple-300 cursor-default" : "hover:bg-purple-500/20 text-purple-400 hover:text-purple-300"
+                                "p-1.5 rounded-lg transition-colors border",
+                                ticket.status === '노쇼' ? "bg-purple-950 border-purple-400 text-purple-200 cursor-default" : "bg-purple-950/60 border-purple-400/60 text-purple-300 hover:bg-purple-900"
                               )}
                               title="노쇼 처리"
                             >
-                              <AlertTriangle className="w-3.5 h-3.5" />
+                              <AlertTriangle className="w-4 h-4" />
                             </button>
                           )}
                           <button
@@ -533,10 +661,10 @@ export const MainDashboard = () => {
                                 }
                               });
                             }}
-                            className="p-1 hover:bg-red-500/20 rounded-lg text-gray-400 hover:text-red-400 transition-colors"
+                            className="p-1.5 bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/40 rounded-lg transition-colors"
                             title="삭제"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -548,24 +676,24 @@ export const MainDashboard = () => {
           </table>
         </div>
 
-        {/* Minimized Pagination Footer for Smartphone Optimization */}
-        <div className="px-3 py-1.5 border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400 shrink-0">
+        {/* High-Contrast Pagination Footer */}
+        <div className="px-4 py-2.5 border-t border-white/20 flex items-center justify-between text-xs font-bold text-gray-200 bg-black/40 shrink-0">
           <div>전체 {filteredTickets.length}건 중 {paginatedTickets.length}건</div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
               disabled={currentPage === 1}
-              className="p-1 bg-white/5 rounded-md disabled:opacity-30 hover:bg-white/10"
+              className="p-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg disabled:opacity-30 text-white font-bold transition-all"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-mono text-white text-[11px]">{currentPage}/{totalPages}</span>
+            <span className="font-mono text-white text-sm font-extrabold">{currentPage}/{totalPages}</span>
             <button
               onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="p-1 bg-white/5 rounded-md disabled:opacity-30 hover:bg-white/10"
+              className="p-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg disabled:opacity-30 text-white font-bold transition-all"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>

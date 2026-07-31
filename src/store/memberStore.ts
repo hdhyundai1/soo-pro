@@ -15,9 +15,13 @@ export interface Member {
 interface MemberState {
   members: Member[];
   setMembers: (members: Member[]) => void;
+  removeMember: (id: string, name?: string) => void;
 }
 
 export const useMemberStore = create<MemberState>((set) => ({
   members: [],
   setMembers: (members) => set({ members }),
+  removeMember: (id, name) => set((state) => ({
+    members: state.members.filter(m => m.id !== id && (!name || m.name !== name))
+  })),
 }));
