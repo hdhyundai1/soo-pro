@@ -34,7 +34,7 @@ export const MainDashboard = () => {
 
   // Filter States
   const [statusFilter, setStatusFilter] = useState<string>('예약대기');
-  const [dateFilter, setDateFilter] = useState<'day' | 'week' | 'month' | ''>('day');
+  const [dateFilter, setDateFilter] = useState<'day' | 'week' | 'month' | ''>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
 

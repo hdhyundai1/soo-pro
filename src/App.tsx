@@ -36,7 +36,7 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="fixed top-0 left-0 w-full h-[100dvh] w-full h-[100dvh] bg-apple-dark text-gray-200 flex flex-col font-sans overflow-hidden overscroll-none touch-none">
+      <div className="fixed top-0 left-0 w-full h-[100dvh] bg-apple-dark text-gray-200 flex flex-col font-sans overflow-hidden overscroll-none touch-none">
         <div className="flex-1 w-full h-full overflow-y-auto overscroll-none touch-auto">
           <Login />
         </div>
@@ -196,7 +196,7 @@ export default function App() {
   }
 
   return (
-    <div className="fixed top-0 left-0 w-full h-[100dvh] w-full h-[100dvh] bg-apple-dark text-gray-200 flex flex-col font-sans overflow-hidden overscroll-none touch-none">
+    <div className="fixed top-0 left-0 w-full h-[100dvh] bg-apple-dark text-gray-200 flex flex-col font-sans overflow-hidden overscroll-none touch-none">
       <header className="absolute top-0 right-0 p-4 md:p-8 z-20 flex items-center gap-2 pointer-events-none w-full justify-end">
         <div className="pointer-events-auto mr-auto">
           <PushNotificationManager />

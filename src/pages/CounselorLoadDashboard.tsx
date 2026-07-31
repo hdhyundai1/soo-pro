@@ -6,7 +6,7 @@ import { useScheduleStore } from '../store/scheduleStore';
 import { useAuthStore } from '../store/authStore';
 import { useCounselorStore } from '../store/counselorStore';
 import { LESSON_CATEGORIES } from '../constants';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
+import { Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
 import { Users, Clock, Search, AlertTriangle, CheckCircle, Calendar as CalendarIcon, UserX, Award } from 'lucide-react';
 import { subDays, isAfter, startOfMonth, isSameDay } from 'date-fns';
 import clsx from 'clsx';
@@ -264,19 +264,52 @@ export const CounselorLoadDashboard = () => {
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Bar Chart: Lessons per Instructor */}
+        {/* Table: Lessons per Instructor (No chart) */}
         <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/10 flex flex-col">
-          <h3 className="text-base font-bold text-white mb-4">강사별 레슨 건수 및 시간 실적</h3>
-          <div className="h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.loadByCounselor}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="name" stroke="#888" fontSize={12} />
-                <YAxis stroke="#888" fontSize={12} />
-                <RechartsTooltip contentStyle={{ backgroundColor: '#1a1a1a', borderColor: '#333', borderRadius: '12px' }} />
-                <Bar dataKey="count" name="레슨 건수" fill="#10b981" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Award className="w-4 h-4 text-emerald-400" />
+              강사별 레슨 건수 및 시간 실적
+            </h3>
+            <span className="text-xs text-gray-400 font-medium">총 {stats.loadByCounselor.length}명</span>
+          </div>
+
+          <div className="overflow-x-auto custom-scrollbar border border-white/10 rounded-xl flex-1">
+            <table className="w-full text-left border-collapse min-w-[320px]">
+              <thead>
+                <tr className="bg-white/5 border-b border-white/10 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                  <th className="p-3">강사 / 프로</th>
+                  <th className="p-3 text-center">레슨 건수</th>
+                  <th className="p-3 text-right">총 강습 시간</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-xs">
+                {stats.loadByCounselor.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="p-6 text-center text-gray-500">
+                      등록된 강사 실적 데이터가 없습니다.
+                    </td>
+                  </tr>
+                ) : (
+                  stats.loadByCounselor.map((c) => (
+                    <tr key={c.id} className="hover:bg-white/5 transition-colors">
+                      <td className="p-3 font-bold text-white flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">
+                          {c.name.slice(0, 1)}
+                        </div>
+                        <span className="text-sm">{c.name.includes('프로') ? c.name : `${c.name} ${c.title}`}</span>
+                      </td>
+                      <td className="p-3 text-center font-bold text-emerald-400 font-mono text-sm">
+                        {c.count}건
+                      </td>
+                      <td className="p-3 text-right font-bold text-blue-300 font-mono text-sm">
+                        {c.hours}시간 <span className="text-[11px] text-gray-400 font-normal">({c.minutes}분)</span>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
