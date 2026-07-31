@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { initializeFirestore } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
 const firebaseConfig = {
@@ -14,7 +14,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app, 'ai-studio-masterspecai-e22969bb-3c6a-42e5-a094-d4bb0566063a');
+export const db = initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: true,
+}, 'ai-studio-masterspecai-e22969bb-3c6a-42e5-a094-d4bb0566063a');
 
 
 export let messaging: any = null;

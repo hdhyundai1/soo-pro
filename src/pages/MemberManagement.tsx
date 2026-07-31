@@ -1,15 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { useMemberStore, Member } from '../store/memberStore';
 import { useTicketStore } from '../store/ticketStore';
+import { useScheduleStore } from '../store/scheduleStore';
 import { useFirestore } from '../hooks/useFirestore';
-import { Search, Plus, UserCheck, AlertTriangle, CheckCircle, Clock, Edit3, Trash2, Calendar, FileText, Target, Zap } from 'lucide-react';
+import { Search, Plus, UserCheck, AlertTriangle, CheckCircle, Clock, Edit3, Trash2, Calendar, FileText, Target, Zap, ShieldAlert } from 'lucide-react';
 import clsx from 'clsx';
 import { safeFormat } from '../utils/safeDate';
 
 export const MemberManagement: React.FC = () => {
   const members = useMemberStore(state => state.members);
   const tickets = useTicketStore(state => state.tickets);
-  const { addOrUpdateMember, updateMemberAllowedLessons, deleteMemberFromDB } = useFirestore();
+  const { addOrUpdateMember, updateMemberAllowedLessons, deleteMemberFromDB, updateTicket, deleteTicket } = useFirestore();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'urgent' | 'expired' | 'noshow'>('all');
@@ -32,6 +33,7 @@ export const MemberManagement: React.FC = () => {
   const [additionCount, setAdditionCount] = useState(10);
   const [quickAllowedCount, setQuickAllowedCount] = useState(10);
   const [deletingMember, setDeletingMember] = useState<{ id: string; name: string; phone?: string } | null>(null);
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
 
   // Combine Firestore registered members with members found in tickets
   const combinedMembersList = useMemo(() => {
@@ -497,7 +499,10 @@ export const MemberManagement: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setDeletingMember({ id: member.id, name: member.name, phone: member.phone_number })}
+                            onClick={() => {
+                              setDeletingMember({ id: member.id, name: member.name, phone: member.phone_number });
+                              setDeleteStep(1);
+                            }}
                             className="p-1.5 bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/40 rounded-lg transition-colors"
                             title="회원 삭제"
                           >
@@ -909,10 +914,37 @@ export const MemberManagement: React.FC = () => {
                     </div>
 
                     {t.coaching_notes && (
-                      <div className="mt-1 p-2.5 bg-emerald-950/80 border border-emerald-500/40 rounded-xl text-emerald-200 font-semibold text-xs sm:text-sm">
+                      <div className="mt-1 p-2 bg-emerald-950/80 border border-emerald-500/40 rounded-xl text-emerald-200 font-semibold text-xs">
                         📝 코칭메모: {t.coaching_notes}
                       </div>
                     )}
+
+                    {/* Lesson Actions inside Modal */}
+                    <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/5">
+                      {t.status !== '레슨완료' && t.id && (
+                        <button
+                          onClick={async () => {
+                            useTicketStore.getState().updateTicketStatus(t.id!, '레슨완료');
+                            await updateTicket(t.id!, { status: '레슨완료' });
+                          }}
+                          className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold rounded-lg text-xs transition-all shadow"
+                        >
+                          ✓ 완수 처리
+                        </button>
+                      )}
+                      {t.id && (
+                        <button
+                          onClick={async () => {
+                            if (window.confirm('해당 레슨 이력을 삭제하시겠습니까?')) {
+                              await deleteTicket(t.id!);
+                            }
+                          }}
+                          className="px-2.5 py-1 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-500/40 rounded-lg text-xs font-bold transition-all"
+                        >
+                          삭제
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))
               )}
@@ -930,48 +962,121 @@ export const MemberManagement: React.FC = () => {
         </div>
       )}
 
+      {/* 2-Step Confirmation Member Delete Modal */}
       {deletingMember && (
-        <div className="fixed top-0 left-0 w-full h-[100dvh] bg-black/80 backdrop-blur-sm flex items-center justify-center z-[110] p-4">
-          <div className="glass-panel w-full max-w-sm p-6 flex flex-col items-center text-center border border-red-500/30 rounded-3xl shadow-2xl">
-            <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center mb-3 text-red-400">
-              <Trash2 className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-white mb-2">회원 삭제 확인</h3>
-            <p className="text-xs text-gray-300 mb-6 font-normal">
-              '<strong className="text-white">{deletingMember.name}</strong>' 회원을 정말로 삭제하시겠습니까?
-            </p>
-            <div className="flex gap-2.5 w-full">
-              <button 
-                type="button"
-                onClick={() => setDeletingMember(null)}
-                className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold rounded-xl transition-colors"
-              >
-                취소
-              </button>
-              <button 
-                type="button"
-                onClick={async () => {
-                  const targetId = deletingMember.id;
-                  const targetName = deletingMember.name;
-                  const targetPhone = deletingMember.phone;
-                  setDeletingMember(null);
+        <div className="fixed top-0 left-0 w-full h-[100dvh] bg-black/85 backdrop-blur-md flex items-center justify-center z-[110] p-4">
+          <div className="glass-panel w-full max-w-md p-6 flex flex-col items-center text-center border border-rose-500/40 rounded-3xl shadow-2xl animate-scale-up">
+            
+            {deleteStep === 1 ? (
+              /* STEP 1: First Warning */
+              <>
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-4 border border-amber-500/30">
+                  <AlertTriangle className="w-6 h-6 animate-pulse" />
+                </div>
+                
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
+                  1차 확인 경고 (Step 1/2)
+                </span>
+                
+                <h3 className="text-lg font-extrabold text-white mb-2">
+                  회원 삭제 1차 확인
+                </h3>
+                
+                <p className="text-xs text-gray-200 mb-5 leading-relaxed font-medium bg-black/40 p-3.5 rounded-2xl border border-white/10 text-left w-full">
+                  '<strong className="text-amber-300 font-extrabold">{deletingMember.name}</strong>' 회원을 정말 삭제하시겠습니까?<br/><br/>
+                  ⚠️ <strong className="text-white">삭제 시 삭제되는 데이터:</strong><br/>
+                  • 해당 회원의 수강권 정보 및 잔여 횟수<br/>
+                  • 등록된 레슨 예약 & 캘린더 일정<br/>
+                  • 담당 강사별 레슨 완수 실적 데이터
+                </p>
 
-                  // Immediately update local zustand stores
-                  useMemberStore.getState().removeMember(targetId, targetName);
-                  if (targetName) {
-                    useTicketStore.getState().setTickets(
-                      useTicketStore.getState().tickets.filter(t => t.member_name !== targetName)
-                    );
-                  }
+                {/* Step 1 Buttons: [Cancel (Left)] | [Proceed Step 2 (Right)] */}
+                <div className="flex gap-2.5 w-full">
+                  <button 
+                    type="button"
+                    onClick={() => setDeletingMember(null)}
+                    className="flex-1 px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition-all"
+                  >
+                    취소 (돌아가기)
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => setDeleteStep(2)}
+                    className="flex-1 px-4 py-3 bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1"
+                  >
+                    <span>1차 확인 (2단계 진행)</span>
+                    <span>➔</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              /* STEP 2: Final Warning (Swapped button positions for safety!) */
+              <>
+                <div className="w-12 h-12 rounded-2xl bg-rose-600/30 text-rose-400 flex items-center justify-center mb-4 border border-rose-500/50">
+                  <ShieldAlert className="w-7 h-7 animate-bounce" />
+                </div>
 
-                  // Delete from DB (members, bookings, and schedules)
-                  await deleteMemberFromDB(targetId, targetName, targetPhone);
-                }}
-                className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-xl shadow-[0_0_15px_rgba(239,68,68,0.3)] transition-colors"
-              >
-                삭제하기
-              </button>
-            </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 mb-2">
+                  🚨 2차 최종 경고 (Step 2/2)
+                </span>
+
+                <h3 className="text-lg font-extrabold text-rose-300 mb-2">
+                  최종 영구 삭제 복구 불가 안내
+                </h3>
+
+                <p className="text-xs text-rose-200/90 mb-5 leading-relaxed font-bold bg-rose-950/60 p-3.5 rounded-2xl border border-rose-500/40 text-left w-full">
+                  🔥 <strong className="text-rose-100">마지막 확인입니다!</strong><br/>
+                  '<strong className="text-white underline">{deletingMember.name}</strong>' 회원의 모든 레슨 완수 실적과 수강권 이력이 전 시스템에서 <span className="text-rose-400 underline">즉시 영구 삭제</span>됩니다.<br/><br/>
+                  이 작업은 절대로 취소하거나 복구할 수 없습니다.
+                </p>
+
+                {/* Step 2 Buttons: SWAPPED POSITION FOR SAFETY! [Confirm Delete (LEFT)] | [Cancel (RIGHT)] */}
+                <div className="flex gap-2.5 w-full">
+                  <button 
+                    type="button"
+                    onClick={async () => {
+                      const targetId = deletingMember.id;
+                      const targetName = deletingMember.name;
+                      const targetPhone = deletingMember.phone;
+                      setDeletingMember(null);
+
+                      // Immediately update all Zustand local stores
+                      useMemberStore.getState().removeMember(targetId, targetName);
+                      if (targetName) {
+                        const ticketsToRemove = useTicketStore.getState().tickets.filter(t => (t.member_name || '').trim() === targetName.trim());
+                        ticketsToRemove.forEach(t => {
+                          if (t.id) {
+                            useScheduleStore.getState().removeEvent(t.id);
+                          }
+                        });
+                        useTicketStore.getState().setTickets(
+                          useTicketStore.getState().tickets.filter(t => (t.member_name || '').trim() !== targetName.trim())
+                        );
+                      }
+                      if (targetId) {
+                        useScheduleStore.getState().removeEvent(targetId);
+                      }
+
+                      // Delete from Firestore DB (members, bookings, and schedules)
+                      await deleteMemberFromDB(targetId, targetName, targetPhone);
+                    }}
+                    className="flex-1 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-xl shadow-[0_0_20px_rgba(225,29,72,0.5)] transition-all flex items-center justify-center gap-1 border border-rose-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>영구 삭제 확정</span>
+                  </button>
+
+                  <button 
+                    type="button"
+                    onClick={() => setDeletingMember(null)}
+                    className="flex-1 px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition-all"
+                  >
+                    취소 (삭제 중단)
+                  </button>
+                </div>
+              </>
+            )}
+
           </div>
         </div>
       )}

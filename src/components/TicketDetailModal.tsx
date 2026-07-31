@@ -142,14 +142,29 @@ export const TicketDetailModal: React.FC<Props> = ({ ticket: initialTicket, onCl
       }
     }
 
-    await updateTicket(ticket.id!, { 
-      status: '레슨완료',
+    const updates = { 
+      status: '레슨완료' as const,
       coaching_notes: coachingNotes,
       action_result: coachingNotes,
       reservation_time: finalResTime,
       reservation_end_time: finalResEndTime,
       instructor_id: selectedInstructor
-    } as any);
+    };
+
+    useTicketStore.getState().updateTicketStatus(ticket.id!, '레슨완료');
+    await updateTicket(ticket.id!, updates as any);
+
+    // Update schedule event as well
+    if (ticket.id && finalResTime) {
+      addEvent({
+        id: ticket.id,
+        counselorId: selectedInstructor,
+        title: `[완료] ${ticket.member_name} (${ticket.category})`,
+        start: finalResTime,
+        end: finalResEndTime || finalResTime,
+        type: '레슨'
+      });
+    }
     
     setIsCompleting(false);
     onClose();
@@ -175,8 +190,8 @@ export const TicketDetailModal: React.FC<Props> = ({ ticket: initialTicket, onCl
     if (ticket.id) {
       try {
         useTicketStore.getState().removeTicket(ticket.id);
+        useScheduleStore.getState().removeEvent(ticket.id);
         await deleteTicket(ticket.id);
-        try { await removeEventFromDB(ticket.id); } catch (e) {}
       } catch (err) {
         console.error(err);
         alert('삭제 처리 중 오류가 발생했습니다.');

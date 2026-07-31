@@ -18,6 +18,7 @@ import { TicketDetailModal } from '../components/TicketDetailModal';
 import { QuickBookingModal } from '../components/QuickBookingModal';
 import { Zap } from 'lucide-react';
 import { LessonBooking } from '../types';
+import clsx from 'clsx';
 
 const TIME_OPTIONS = [
   "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30",
@@ -190,10 +191,12 @@ export const ScheduleManager = () => {
 
   const submitEvent = () => {
     let finalTitle = eventTitle.trim();
-    if (eventType === '레슨 휴무 (개인 일정)') {
+    if (eventType === '08:00~17:30 레슨 휴무' || eventType === '08:00~18:00 레슨 휴무') {
+      finalTitle = '08:00 ~ 17:30 레슨 휴무';
+    } else if (eventType === '레슨 휴무 (개인 일정)') {
       finalTitle = '레슨 휴무 (개인 일정)';
     } else if (eventType === '연차') {
-      finalTitle = '연차 (휴무)';
+      finalTitle = '연차 (종일 휴무)';
     } else if (!finalTitle) {
       finalTitle = eventType;
     }
@@ -337,7 +340,7 @@ export const ScheduleManager = () => {
       let bg = '#3b82f6';
       let border = '#2563eb';
 
-      if (e.type === '레슨 휴무 (개인 일정)' || e.type === '연차') {
+      if (e.type === '레슨 휴무 (개인 일정)' || e.type === '08:00~17:30 레슨 휴무' || e.type === '08:00~18:00 레슨 휴무' || e.type === '연차' || e.type?.includes('휴무') || e.title?.includes('휴무')) {
         bg = '#ef4444';
         border = '#dc2626';
       } else if (e.type === '대회 / 행사') {
@@ -422,7 +425,7 @@ export const ScheduleManager = () => {
             slotMinTime="08:00:00"
             slotMaxTime="21:00:00"
             slotDuration="00:30:00"
-            allDaySlot={true}
+            allDaySlot={false}
             locale="ko"
             height="auto"
             displayEventTime={false}
@@ -552,18 +555,69 @@ export const ScheduleManager = () => {
             </div>
             <div className="p-6">
               <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">일정 종류</label>
+              
+              {/* Quick Preset Buttons */}
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEventType('08:00~17:30 레슨 휴무');
+                    setEventStartTime('08:00');
+                    setEventEndTime('17:30');
+                    setIsAllDay(false);
+                  }}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center gap-1",
+                    eventType === '08:00~17:30 레슨 휴무'
+                      ? "bg-rose-500/20 text-rose-300 border-rose-500 font-extrabold shadow-sm"
+                      : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10"
+                  )}
+                >
+                  <Clock className="w-3.5 h-3.5 text-rose-400" />
+                  <span>08:00 ~ 17:30 레슨 휴무</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEventType('연차');
+                    setIsAllDay(true);
+                  }}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all",
+                    isAllDay && eventType === '연차'
+                      ? "bg-rose-500/20 text-rose-300 border-rose-500 font-extrabold"
+                      : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10"
+                  )}
+                >
+                  <span>종일 연차</span>
+                </button>
+              </div>
+
               <select 
                 value={eventType}
-                onChange={e => setEventType(e.target.value)}
+                onChange={e => {
+                  const val = e.target.value;
+                  setEventType(val);
+                  if (val === '08:00~17:30 레슨 휴무') {
+                    setEventStartTime('08:00');
+                    setEventEndTime('17:30');
+                    setIsAllDay(false);
+                  } else if (val === '연차') {
+                    setIsAllDay(true);
+                  } else {
+                    setIsAllDay(false);
+                  }
+                }}
                 className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors appearance-none mb-4 text-xs font-bold"
               >
+                <option value="08:00~17:30 레슨 휴무" className="bg-apple-dark">08:00 ~ 17:30 레슨 휴무 (평일 주간 휴무)</option>
                 <option value="레슨 휴무 (개인 일정)" className="bg-apple-dark">레슨 휴무 (개인 일정 - 예약 마감 처리)</option>
                 <option value="대회 / 행사" className="bg-apple-dark">대회 / 외부 행사</option>
                 <option value="연차" className="bg-apple-dark">연차 (종일 휴무)</option>
                 <option value="기타" className="bg-apple-dark">기타 (일정 메모)</option>
               </select>
               
-              {eventType !== '레슨 휴무 (개인 일정)' && eventType !== '연차' && (
+              {eventType !== '레슨 휴무 (개인 일정)' && eventType !== '08:00~17:30 레슨 휴무' && eventType !== '연차' && (
                 <div className="mb-4">
                   <label className="block text-xs text-gray-400 mb-1">상세 제목</label>
                   <input 
@@ -577,12 +631,8 @@ export const ScheduleManager = () => {
               )}
               
               <div className="mb-4">
-                <label className="flex items-center gap-2 text-xs text-white mb-2 cursor-pointer font-bold">
-                  <input type="checkbox" checked={isAllDay} onChange={e => setIsAllDay(e.target.checked)} className="rounded border-gray-600 bg-gray-700 text-emerald-500 focus:ring-emerald-500" />
-                  종일 휴무
-                </label>
-                {!isAllDay && (
-                  <div className="grid grid-cols-2 gap-3 mt-3">
+                {!isAllDay ? (
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs text-gray-400 mb-1">시작 시간</label>
                       <select 
@@ -603,6 +653,10 @@ export const ScheduleManager = () => {
                         {TIME_OPTIONS.map(t => <option key={t} value={t} className="bg-apple-dark">{t}</option>)}
                       </select>
                     </div>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-white/5 border border-white/10 rounded-xl text-center text-xs text-rose-300 font-bold">
+                    종일 연차로 등록됩니다.
                   </div>
                 )}
               </div>

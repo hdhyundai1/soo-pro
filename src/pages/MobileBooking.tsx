@@ -299,23 +299,19 @@ export const MobileBooking = () => {
   // 예약/대기건까지 차감했을 때 잔여 횟수
   const remainingAfterPending = Math.max(0, totalAllowedLessons - completedCount - pendingOrConfirmedCount);
 
-  // 차수 및 회차 계산 (10회 수강권 패키지 기준)
-  const totalPassesCount = Math.max(1, Math.ceil(totalAllowedLessons / 10));
-  const currentPassIndex = Math.min(totalPassesCount, Math.floor(completedCount / 10) + 1);
-  const currentSessionInPass = completedCount === 0 ? 0 : ((completedCount - 1) % 10) + 1;
+  // 전체 진행률 (%)
+  const overallProgressPercent = totalAllowedLessons > 0 ? Math.min(100, Math.round((completedCount / totalAllowedLessons) * 100)) : 0;
 
-  // 개별 티켓 회차 정보 매핑 (예: "1차 수강권 1/10", "2차 수강권 1/10")
+  // 개별 티켓 회차 정보 매핑
   const ticketPassMap = useMemo(() => {
     const map: Record<string, string> = {};
     completedListAsc.forEach((t, idx) => {
       if (!t.id) return;
       const count = idx + 1;
-      const passIdx = Math.floor((count - 1) / 10) + 1;
-      const sessionNum = ((count - 1) % 10) + 1;
-      map[t.id] = `${passIdx}차 수강권 ${sessionNum}/10`;
+      map[t.id] = `${count}/${totalAllowedLessons}회`;
     });
     return map;
-  }, [completedListAsc]);
+  }, [completedListAsc, totalAllowedLessons]);
 
   const activeCounselorObj = counselors.find(c => c.id === selectedCounselorId) || GOLF_INSTRUCTORS[0];
 
@@ -385,9 +381,9 @@ export const MobileBooking = () => {
                   <p className="text-lg font-extrabold text-sky-300 mt-0.5">{completedCount}회</p>
                 </div>
                 <div className="bg-black/60 p-2.5 rounded-2xl border border-gray-700">
-                  <p className="text-xs font-extrabold text-gray-300">현재 수강권 회차</p>
-                  <p className="text-lg font-extrabold text-emerald-300 mt-0.5">
-                    {currentSessionInPass}/10 <span className="text-xs font-bold text-emerald-400 font-sans">({currentPassIndex}차/총{totalPassesCount}차)</span>
+                  <p className="text-xs font-extrabold text-gray-300">레슨 진행 회차</p>
+                  <p className="text-base font-extrabold text-emerald-300 mt-0.5">
+                    {completedCount}/{totalAllowedLessons}회
                   </p>
                 </div>
                 <div className="bg-black/60 p-2.5 rounded-2xl border border-gray-700">
@@ -407,13 +403,13 @@ export const MobileBooking = () => {
               {/* Progress Bar */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex justify-between text-xs font-extrabold text-gray-200">
-                  <span>{currentPassIndex}차 수강권 진행률 ({currentSessionInPass}/10)</span>
-                  <span className="text-emerald-300 font-bold">{Math.round((currentSessionInPass / 10) * 100)}%</span>
+                  <span>수강권 전체 진행률 ({completedCount}/{totalAllowedLessons}회)</span>
+                  <span className="text-emerald-300 font-bold">{overallProgressPercent}%</span>
                 </div>
                 <div className="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden border border-gray-600">
                   <div 
                     className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (currentSessionInPass / 10) * 100)}%` }}
+                    style={{ width: `${overallProgressPercent}%` }}
                   />
                 </div>
               </div>
@@ -608,7 +604,7 @@ export const MobileBooking = () => {
                       <span className="text-[10px] text-gray-400 font-sans">(총 {totalAllowedLessons}회 중 {completedCount}회 완주)</span>
                     </div>
                     <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-md">
-                      {currentPassIndex}차 {currentSessionInPass}/10
+                      {completedCount}/{totalAllowedLessons}회 완료
                     </span>
                   </div>
                 ) : (

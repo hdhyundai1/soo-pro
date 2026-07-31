@@ -2,6 +2,7 @@ import { safeFormat } from '../utils/safeDate';
 import { safeDate } from '../utils/safeDate';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useTicketStore } from '../store/ticketStore';
+import { useMemberStore } from '../store/memberStore';
 import { useScheduleStore } from '../store/scheduleStore';
 import { useAuthStore } from '../store/authStore';
 import { useCounselorStore } from '../store/counselorStore';
@@ -15,6 +16,7 @@ import { LessonBooking } from '../types';
 
 export const CounselorLoadDashboard = () => {
   const { tickets } = useTicketStore();
+  const { members } = useMemberStore();
   const { events } = useScheduleStore();
   const { role, user } = useAuthStore();
   const counselors = useCounselorStore(state => state.counselors);
@@ -112,10 +114,11 @@ export const CounselorLoadDashboard = () => {
       value
     })).filter(item => item.value > 0);
 
-    // Member Statistics aggregation
+    // Member Statistics aggregation (Fully synced with Members and Tickets)
     const memberMap: Record<string, {
       name: string;
       phone: string;
+      totalAllowed: number;
       total: number;
       completed: number;
       confirmed: number;
@@ -123,26 +126,54 @@ export const CounselorLoadDashboard = () => {
       noShow: number;
       canceled: number;
       lastLessonDate?: string | number;
+      latestTicket?: LessonBooking;
     }> = {};
 
+    // First populate from registered members
+    members.forEach(m => {
+      const cleanName = (m.name || '').trim();
+      const cleanPhone = (m.phone_number || '').trim();
+      const key = `${cleanName}_${cleanPhone.replace(/[^0-9]/g, '')}`;
+
+      memberMap[key] = {
+        name: cleanName || '미입력',
+        phone: cleanPhone || '-',
+        totalAllowed: m.total_allowed_lessons || 10,
+        total: 0,
+        completed: 0,
+        confirmed: 0,
+        pending: 0,
+        noShow: 0,
+        canceled: 0,
+        lastLessonDate: m.created_at
+      };
+    });
+
+    // Merge ticket logs
     filteredTickets.forEach(t => {
-      const key = `${t.member_name || '이름없음'}_${t.phone_number || ''}`;
+      const cleanName = (t.member_name || '이름없음').trim();
+      const cleanPhone = (t.phone_number || '').trim();
+      const key = `${cleanName}_${cleanPhone.replace(/[^0-9]/g, '')}`;
+
       if (!memberMap[key]) {
         memberMap[key] = {
-          name: t.member_name || '미입력',
-          phone: t.phone_number || '-',
+          name: cleanName || '미입력',
+          phone: cleanPhone || '-',
+          totalAllowed: 10,
           total: 0,
           completed: 0,
           confirmed: 0,
           pending: 0,
           noShow: 0,
           canceled: 0,
-          lastLessonDate: t.reservation_time || t.created_at
+          lastLessonDate: t.reservation_time || t.created_at,
+          latestTicket: t
         };
       }
 
       const m = memberMap[key];
       m.total += 1;
+      m.latestTicket = t;
 
       if (t.status === '레슨완료') m.completed += 1;
       else if (t.status === '예약확정') m.confirmed += 1;
@@ -155,7 +186,7 @@ export const CounselorLoadDashboard = () => {
       }
     });
 
-    const memberStats = Object.values(memberMap).sort((a, b) => b.total - a.total);
+    const memberStats = Object.values(memberMap).sort((a, b) => b.completed - a.completed || b.total - a.total);
 
     const totalLessonCount = filteredTickets.filter(t => t.status === '레슨완료' || t.status === '예약확정').length;
     const totalNoShowCount = filteredTickets.filter(t => t.status === '노쇼').length;
@@ -169,7 +200,7 @@ export const CounselorLoadDashboard = () => {
       totalNoShowCount,
       totalLessonHours: (totalLessonMinutes / 60).toFixed(1)
     };
-  }, [tickets, events, period, counselors, selectedCounselorId, isCounselor, user]);
+  }, [tickets, members, events, period, counselors, selectedCounselorId, isCounselor, user]);
 
   const filteredMemberStats = useMemo(() => {
     if (!memberSearch.trim()) return stats.memberStats;
@@ -262,110 +293,58 @@ export const CounselorLoadDashboard = () => {
         </div>
       </div>
 
-      {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Table: Lessons per Instructor (No chart) */}
-        <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/10 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-emerald-400" />
-              강사별 레슨 건수 및 시간 실적
-            </h3>
-            <span className="text-xs text-gray-400 font-medium">총 {stats.loadByCounselor.length}명</span>
+      {/* Pie Chart: Lessons per Category */}
+      <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/20 flex flex-col">
+        <h3 className="text-base font-bold text-white mb-3">레슨 과목별 비중</h3>
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-4 min-h-[240px]">
+          <div className="h-56 w-full xl:w-1/2 min-w-[200px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={stats.categoryData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={45}
+                  outerRadius={70}
+                  paddingAngle={4}
+                  dataKey="value"
+                  labelLine={false}
+                  label={({ percent }) => (percent && percent >= 0.05 ? `${(percent * 100).toFixed(0)}%` : '')}
+                >
+                  {stats.categoryData.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <RechartsTooltip 
+                  contentStyle={{ backgroundColor: 'rgba(17, 24, 39, 0.95)', borderColor: 'rgba(255,255,255,0.2)', borderRadius: '12px', color: '#fff' }}
+                  formatter={(value: any, name: any) => [`${value}건`, name]}
+                />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
 
-          <div className="overflow-x-auto custom-scrollbar border border-white/10 rounded-xl flex-1">
-            <table className="w-full text-left border-collapse min-w-[320px]">
-              <thead>
-                <tr className="bg-white/5 border-b border-white/10 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                  <th className="p-3">강사 / 프로</th>
-                  <th className="p-3 text-center">레슨 건수</th>
-                  <th className="p-3 text-right">총 강습 시간</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-xs">
-                {stats.loadByCounselor.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="p-6 text-center text-gray-500">
-                      등록된 강사 실적 데이터가 없습니다.
-                    </td>
-                  </tr>
-                ) : (
-                  stats.loadByCounselor.map((c) => (
-                    <tr key={c.id} className="hover:bg-white/5 transition-colors">
-                      <td className="p-3 font-bold text-white flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">
-                          {c.name.slice(0, 1)}
-                        </div>
-                        <span className="text-sm">{c.name.includes('프로') ? c.name : `${c.name} ${c.title}`}</span>
-                      </td>
-                      <td className="p-3 text-center font-bold text-emerald-400 font-mono text-sm">
-                        {c.count}건
-                      </td>
-                      <td className="p-3 text-right font-bold text-blue-300 font-mono text-sm">
-                        {c.hours}시간 <span className="text-[11px] text-gray-400 font-normal">({c.minutes}분)</span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Pie Chart: Lessons per Category */}
-        <div className="glass-panel p-4 md:p-6 rounded-2xl border border-white/20 flex flex-col">
-          <h3 className="text-base font-bold text-white mb-3">레슨 과목별 비중</h3>
-          <div className="flex flex-col xl:flex-row items-center justify-between gap-4 min-h-[240px]">
-            <div className="h-56 w-full xl:w-1/2 min-w-[200px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={stats.categoryData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={45}
-                    outerRadius={70}
-                    paddingAngle={4}
-                    dataKey="value"
-                    labelLine={false}
-                    label={({ percent }) => (percent && percent >= 0.05 ? `${(percent * 100).toFixed(0)}%` : '')}
-                  >
-                    {stats.categoryData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip 
-                    contentStyle={{ backgroundColor: 'rgba(17, 24, 39, 0.95)', borderColor: 'rgba(255,255,255,0.2)', borderRadius: '12px', color: '#fff' }}
-                    formatter={(value: any, name: any) => [`${value}건`, name]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Structured Category Legend - Prevents text clipping */}
-            <div className="w-full xl:w-1/2 flex flex-col justify-center space-y-2 pt-2 xl:pt-0 xl:border-l border-white/10 xl:pl-4">
-              {stats.categoryData.length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-4">등록된 레슨 내역이 없습니다.</p>
-              ) : (
-                stats.categoryData.map((cat, idx) => {
-                  const total = stats.categoryData.reduce((acc, c) => acc + c.value, 0);
-                  const pct = total > 0 ? ((cat.value / total) * 100).toFixed(0) : '0';
-                  return (
-                    <div key={cat.name} className="flex items-center justify-between text-xs py-1 px-2 rounded-lg hover:bg-white/5 transition-colors">
-                      <div className="flex items-center gap-2 min-w-0 pr-2">
-                        <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-                        <span className="truncate font-medium text-gray-200" title={cat.name}>{cat.name}</span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 font-mono text-xs">
-                        <span className="text-emerald-400 font-bold">{cat.value}건</span>
-                        <span className="text-gray-400 text-[11px] font-normal">({pct}%)</span>
-                      </div>
+          {/* Structured Category Legend - Prevents text clipping */}
+          <div className="w-full xl:w-1/2 flex flex-col justify-center space-y-2 pt-2 xl:pt-0 xl:border-l border-white/10 xl:pl-4">
+            {stats.categoryData.length === 0 ? (
+              <p className="text-xs text-gray-400 text-center py-4">등록된 레슨 내역이 없습니다.</p>
+            ) : (
+              stats.categoryData.map((cat, idx) => {
+                const total = stats.categoryData.reduce((acc, c) => acc + c.value, 0);
+                const pct = total > 0 ? ((cat.value / total) * 100).toFixed(0) : '0';
+                return (
+                  <div key={cat.name} className="flex items-center justify-between text-xs py-1 px-2 rounded-lg hover:bg-white/5 transition-colors">
+                    <div className="flex items-center gap-2 min-w-0 pr-2">
+                      <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
+                      <span className="truncate font-medium text-gray-200" title={cat.name}>{cat.name}</span>
                     </div>
-                  );
-                })
-              )}
-            </div>
+                    <div className="flex items-center gap-2 shrink-0 font-mono text-xs">
+                      <span className="text-emerald-400 font-bold">{cat.value}건</span>
+                      <span className="text-gray-400 text-[11px] font-normal">({pct}%)</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
@@ -398,9 +377,9 @@ export const CounselorLoadDashboard = () => {
             <thead>
               <tr className="bg-white/5 border-b border-white/10 text-[11px] font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">
                 <th className="p-3 md:p-4">회원 성함 / 연락처</th>
-                <th className="p-3 md:p-4 text-center">총 레슨 신청</th>
-                <th className="p-3 md:p-4 text-center text-blue-400">완료 레슨</th>
-                <th className="p-3 md:p-4 text-center text-emerald-400">확정 레슨</th>
+                <th className="p-3 md:p-4 text-center">총 수강권</th>
+                <th className="p-3 md:p-4 text-center text-blue-400">완료 레슨 (실적)</th>
+                <th className="p-3 md:p-4 text-center text-emerald-400">잔여 수강권</th>
                 <th className="p-3 md:p-4 text-center text-rose-400">노쇼 / 취소</th>
                 <th className="p-3 md:p-4 text-right">최근 레슨 일시</th>
               </tr>
@@ -413,36 +392,51 @@ export const CounselorLoadDashboard = () => {
                   </td>
                 </tr>
               ) : (
-                filteredMemberStats.map((member, idx) => (
-                  <tr key={idx} className="hover:bg-white/5 transition-colors">
-                    <td className="p-3 md:p-4 font-bold text-white">
-                      <div>{member.name}</div>
-                      <div className="text-[11px] text-gray-400 font-mono font-normal">{member.phone}</div>
-                    </td>
-                    <td className="p-3 md:p-4 text-center font-bold text-white">
-                      {member.total}회
-                    </td>
-                    <td className="p-3 md:p-4 text-center font-bold text-blue-300">
-                      {member.completed}회
-                    </td>
-                    <td className="p-3 md:p-4 text-center font-bold text-emerald-300">
-                      {member.confirmed}회
-                    </td>
-                    <td className="p-3 md:p-4 text-center font-bold">
-                      {(member.noShow > 0 || member.canceled > 0) ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold text-[11px]">
-                          <AlertTriangle className="w-3 h-3" />
-                          노쇼 {member.noShow} / 취소 {member.canceled}
+                filteredMemberStats.map((member, idx) => {
+                  const remaining = Math.max(0, (member.totalAllowed || 10) - member.completed);
+                  return (
+                    <tr 
+                      key={idx} 
+                      onClick={() => member.latestTicket && setSelectedTicket(member.latestTicket)}
+                      className={clsx("transition-colors", member.latestTicket ? "hover:bg-white/10 cursor-pointer" : "hover:bg-white/5")}
+                    >
+                      <td className="p-3 md:p-4 font-bold text-white">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-sm">{member.name}</span>
+                        </div>
+                        <div className="text-[11px] text-gray-400 font-mono font-normal">{member.phone}</div>
+                      </td>
+                      <td className="p-3 md:p-4 text-center font-bold text-white">
+                        {member.totalAllowed || 10}회
+                      </td>
+                      <td className="p-3 md:p-4 text-center font-bold text-blue-300">
+                        {member.completed}회
+                      </td>
+                      <td className="p-3 md:p-4 text-center font-bold">
+                        <span className={clsx("px-2 py-0.5 rounded-full text-xs font-bold border", {
+                          'bg-emerald-950/80 text-emerald-300 border-emerald-500/40': remaining > 3,
+                          'bg-amber-950/80 text-amber-300 border-amber-500/40': remaining <= 3 && remaining > 0,
+                          'bg-rose-950/80 text-rose-300 border-rose-500/40': remaining === 0
+                        })}>
+                          {remaining}회
                         </span>
-                      ) : (
-                        <span className="text-gray-500 font-normal">0회</span>
-                      )}
-                    </td>
-                    <td className="p-3 md:p-4 text-right font-mono text-gray-400">
-                      {member.lastLessonDate ? safeFormat(member.lastLessonDate, 'MM.dd(EEE) HH:mm') : '-'}
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="p-3 md:p-4 text-center font-bold">
+                        {(member.noShow > 0 || member.canceled > 0) ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold text-[11px]">
+                            <AlertTriangle className="w-3 h-3" />
+                            노쇼 {member.noShow} / 취소 {member.canceled}
+                          </span>
+                        ) : (
+                          <span className="text-gray-500 font-normal">0회</span>
+                        )}
+                      </td>
+                      <td className="p-3 md:p-4 text-right font-mono text-gray-400">
+                        {member.lastLessonDate ? safeFormat(member.lastLessonDate, 'MM.dd(EEE) HH:mm') : '-'}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

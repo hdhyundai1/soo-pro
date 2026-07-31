@@ -104,10 +104,29 @@ export const useFirestore = () => {
   }, [setTickets, setCounselors, setMembers, role, user]);
 
   const addTicket = async (ticket: Omit<LessonBooking, 'id'>) => {
-    await addDoc(collection(db, 'golf_lesson_bookings'), {
+    const docRef = await addDoc(collection(db, 'golf_lesson_bookings'), {
       ...ticket,
-      created_at: Date.now()
+      created_at: ticket.created_at || Date.now()
     });
+
+    // Auto sync/register member in 'golf_lesson_members' if name provided
+    if (ticket.member_name) {
+      const cleanName = ticket.member_name.trim();
+      const cleanPhone = (ticket.phone_number || '').trim();
+      const memberDocId = `${cleanName}_${cleanPhone.replace(/[^0-9]/g, '')}`;
+      const mRef = doc(db, 'golf_lesson_members', memberDocId);
+      
+      await setDoc(mRef, {
+        id: memberDocId,
+        name: cleanName,
+        phone_number: cleanPhone,
+        hand: (ticket as any).handicap || (ticket as any).hand || '우타',
+        skill_level: (ticket as any).skill_level || '초급',
+        updated_at: Date.now()
+      }, { merge: true });
+    }
+
+    return docRef.id;
   };
 
   const updateTicketStatus = async (id: string, status: LessonBooking['status']) => {
@@ -125,7 +144,19 @@ export const useFirestore = () => {
   };
 
   const deleteTicket = async (id: string) => {
-    await deleteDoc(doc(db, 'golf_lesson_bookings', id));
+    try {
+      await deleteDoc(doc(db, 'golf_lesson_bookings', id));
+    } catch (e) {
+      console.warn('Error deleting ticket from DB:', e);
+    }
+    try {
+      await deleteDoc(doc(db, 'golf_lesson_schedules', id));
+    } catch (e) {
+      console.warn('Error deleting associated schedule from DB:', e);
+    }
+    // Synchronize local stores
+    useTicketStore.getState().removeTicket(id);
+    useScheduleStore.getState().removeEvent(id);
   };
 
   const addEventToDB = async (event: any) => {
@@ -166,13 +197,16 @@ export const useFirestore = () => {
   };
 
   const addOrUpdateMember = async (member: { id?: string; name: string; phone_number: string; total_allowed_lessons: number; hand?: '우타' | '좌타'; skill_level?: '입문' | '초급' | '중급' | '상급'; target_goal?: string; notes?: string }) => {
-    const docId = member.id || `${member.name.trim()}_${member.phone_number.replace(/[^0-9]/g, '')}`;
+    const cleanName = member.name.trim();
+    const cleanPhone = member.phone_number.trim();
+    const docId = member.id || `${cleanName}_${cleanPhone.replace(/[^0-9]/g, '')}`;
     const docRef = doc(db, 'golf_lesson_members', docId);
+    
     await setDoc(docRef, {
       id: docId,
-      name: member.name,
-      phone_number: member.phone_number,
-      total_allowed_lessons: member.total_allowed_lessons,
+      name: cleanName,
+      phone_number: cleanPhone,
+      total_allowed_lessons: Number(member.total_allowed_lessons) || 10,
       hand: member.hand || '우타',
       skill_level: member.skill_level || '초급',
       target_goal: member.target_goal || '',
@@ -186,49 +220,71 @@ export const useFirestore = () => {
   };
 
   const deleteMemberFromDB = async (id: string, memberName?: string, phoneNumber?: string) => {
+    const cleanName = memberName ? memberName.trim() : '';
+    const cleanPhone = phoneNumber ? phoneNumber.replace(/[^0-9]/g, '') : '';
+
+    // 1. Delete member from Zustand member store
+    useMemberStore.getState().removeMember(id, cleanName);
+
+    // 2. Remove all associated tickets & schedule events from Zustand local stores
+    if (cleanName) {
+      const ticketsToRemove = useTicketStore.getState().tickets.filter(t => (t.member_name || '').trim() === cleanName);
+      ticketsToRemove.forEach(t => {
+        if (t.id) {
+          useScheduleStore.getState().removeEvent(t.id);
+        }
+      });
+      useTicketStore.getState().setTickets(
+        useTicketStore.getState().tickets.filter(t => (t.member_name || '').trim() !== cleanName)
+      );
+    }
+    if (id) {
+      useScheduleStore.getState().removeEvent(id);
+    }
+
+    // 3. Delete member doc from Firestore
     try {
       if (id) {
         await deleteDoc(doc(db, 'golf_lesson_members', id));
       }
     } catch (e) {
-      console.warn('Error deleting member by ID:', e);
+      console.warn('Error deleting member doc by ID:', e);
     }
 
-    if (memberName) {
+    if (cleanName) {
       try {
-        const q = query(collection(db, 'golf_lesson_members'), where('name', '==', memberName));
+        const q = query(collection(db, 'golf_lesson_members'), where('name', '==', cleanName));
         const snap = await getDocs(q);
         snap.forEach((d) => deleteDoc(d.ref));
       } catch (e) {
-        console.warn('Error deleting member by name:', e);
+        console.warn('Error deleting member doc by name:', e);
       }
     }
 
-    // Delete associated tickets from 'golf_lesson_bookings'
+    // 4. Delete associated tickets from 'golf_lesson_bookings' and schedules from 'golf_lesson_schedules'
     try {
-      if (memberName) {
-        const qTickets = query(collection(db, 'golf_lesson_bookings'), where('member_name', '==', memberName));
+      if (cleanName) {
+        const qTickets = query(collection(db, 'golf_lesson_bookings'), where('member_name', '==', cleanName));
         const snapTickets = await getDocs(qTickets);
-        snapTickets.forEach((d) => deleteDoc(d.ref));
+        snapTickets.forEach((d) => {
+          deleteDoc(d.ref);
+          deleteDoc(doc(db, 'golf_lesson_schedules', d.id));
+        });
+
+        const qSched = query(collection(db, 'golf_lesson_schedules'), where('member_name', '==', cleanName));
+        const snapSched = await getDocs(qSched);
+        snapSched.forEach((d) => deleteDoc(d.ref));
       }
       if (id) {
         const qTickets2 = query(collection(db, 'golf_lesson_bookings'), where('member_id', '==', id));
         const snapTickets2 = await getDocs(qTickets2);
-        snapTickets2.forEach((d) => deleteDoc(d.ref));
+        snapTickets2.forEach((d) => {
+          deleteDoc(d.ref);
+          deleteDoc(doc(db, 'golf_lesson_schedules', d.id));
+        });
       }
     } catch (e) {
-      console.warn('Error deleting tickets for member:', e);
-    }
-
-    // Delete associated schedules from 'golf_lesson_schedules'
-    try {
-      if (memberName) {
-        const qSched = query(collection(db, 'golf_lesson_schedules'), where('member_name', '==', memberName));
-        const snapSched = await getDocs(qSched);
-        snapSched.forEach((d) => deleteDoc(d.ref));
-      }
-    } catch (e) {
-      console.warn('Error deleting schedules for member:', e);
+      console.warn('Error deleting tickets and schedules for member:', e);
     }
   };
 
